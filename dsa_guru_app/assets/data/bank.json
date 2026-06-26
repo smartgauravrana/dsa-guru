@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "bank-arrays-strings",
+      "title": "Arrays & Strings",
+      "blurb": "Pointer tricks, frequency maps, and sliding windows.",
+      "order": 1,
+      "topics": [
+        {
+          "id": "bank-two-pointers",
+          "title": "Two Pointers",
+          "blurb": "Palindromes, triplets, and three-way partitions.",
+          "difficulty": "medium",
+          "order": 1,
+          "patterns": ["two-pointers"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-hashing",
+          "title": "Hashing",
+          "blurb": "Group, count, and find runs in O(n).",
+          "difficulty": "medium",
+          "order": 2,
+          "patterns": ["hashing"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-sliding-window",
+          "title": "Sliding Window",
+          "blurb": "Best spans and profits under a constraint.",
+          "difficulty": "medium",
+          "order": 3,
+          "patterns": ["sliding-window"],
+          "lessonCount": 0,
+          "problemCount": 2,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "bank-searching-structures",
+      "title": "Searching & Structures",
+      "blurb": "Binary search, linked lists, and trees.",
+      "order": 2,
+      "topics": [
+        {
+          "id": "bank-binary-search",
+          "title": "Binary Search",
+          "blurb": "Halve the space — even searching for an answer value.",
+          "difficulty": "medium",
+          "order": 1,
+          "patterns": ["binary-search"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-linked-list",
+          "title": "Linked Lists",
+          "blurb": "Merge, remove, and reorder by re-wiring pointers.",
+          "difficulty": "medium",
+          "order": 2,
+          "patterns": ["linked-list", "fast-slow-pointers"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-trees",
+          "title": "Trees",
+          "blurb": "Compare, validate, and traverse.",
+          "difficulty": "medium",
+          "order": 3,
+          "patterns": ["dfs", "bfs"],
+          "lessonCount": 0,
+          "problemCount": 4,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "bank-graphs-cat",
+      "title": "Graphs",
+      "blurb": "Flood fill, clone, and dependency cycles.",
+      "order": 3,
+      "topics": [
+        {
+          "id": "bank-graphs",
+          "title": "Graphs",
+          "blurb": "Islands, clones, and course schedules.",
+          "difficulty": "medium",
+          "order": 1,
+          "patterns": ["graph", "dfs", "bfs"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "bank-advanced",
+      "title": "Advanced",
+      "blurb": "DP, greedy, intervals, and heaps.",
+      "order": 4,
+      "topics": [
+        {
+          "id": "bank-dp",
+          "title": "Dynamic Programming",
+          "blurb": "Subsequences, partitions, and products.",
+          "difficulty": "medium",
+          "order": 1,
+          "patterns": ["dp"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-greedy",
+          "title": "Greedy",
+          "blurb": "Local moves that win globally.",
+          "difficulty": "medium",
+          "order": 2,
+          "patterns": ["greedy"],
+          "lessonCount": 0,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "bank-intervals",
+          "title": "Intervals",
+          "blurb": "Sort by edge, then sweep overlaps.",
+          "difficulty": "medium",
+          "order": 3,
+          "patterns": ["intervals"],
+          "lessonCount": 0,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "bank-heap",
+          "title": "Heap / Priority Queue",
+          "blurb": "Always pull the current best.",
+          "difficulty": "medium",
+          "order": 4,
+          "patterns": ["heap"],
+          "lessonCount": 0,
+          "problemCount": 2,
+          "available": true
+        }
+      ]
+    }
+  ]
+}

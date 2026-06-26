@@ -1,0 +1,224 @@
+{
+  "id": "dynamic-programming",
+  "title": "Dynamic Programming",
+  "blurb": "Break a hard problem into overlapping subproblems and remember the answers.",
+  "difficulty": "advanced",
+  "patterns": ["dp", "memoization"],
+  "lessons": [
+    {
+      "id": "what-is-dp",
+      "title": "What Is Dynamic Programming?",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Two ingredients",
+          "body": "DP applies when a problem has (1) overlapping subproblems — the same smaller question comes up again and again — and (2) optimal substructure — the best overall answer is built from the best answers to those subproblems. Spot both and you can stop recomputing.",
+          "code": {
+            "language": "typescript",
+            "content": "// Plain recursion recomputes fib(3) many times -> exponential\nfunction fib(n: number): number {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Memoize: remember each answer once",
+          "body": "Top-down DP keeps the recursion but caches each subproblem's result the first time it's computed. The exponential tree collapses to one computation per distinct state.",
+          "code": {
+            "language": "typescript",
+            "content": "const memo = new Map<number, number>();\nfunction fib(n: number): number {\n  if (n <= 1) return n;\n  if (memo.has(n)) return memo.get(n)!;\n  const r = fib(n - 1) + fib(n - 2);\n  memo.set(n, r);\n  return r;\n}"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "Memoization turns O(2ⁿ) into O(n): each of the n states is solved exactly once."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "Memoization helps when a recursion…",
+          "options": [
+            "Recomputes the same subproblems repeatedly",
+            "Has no base case",
+            "Only ever makes one recursive call",
+            "Sorts its input"
+          ],
+          "correctIndex": 0,
+          "explanation": "Caching pays off precisely when the same subproblem is solved many times."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "'In how many ways…' or 'minimum cost to…' with reusable subproblems. Pattern?",
+          "options": ["Dynamic Programming", "Two Pointers", "BFS", "Sorting"],
+          "correctIndex": 0,
+          "explanation": "Counting ways or optimizing cost over overlapping subproblems is the DP signal."
+        }
+      ]
+    },
+    {
+      "id": "bottom-up-tables",
+      "title": "Bottom-Up Tables",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Build small answers first",
+          "body": "Instead of recursing down, fill a table from the smallest subproblems up to the one you want. Each entry uses entries you've already computed. Often you only need the last couple of values, so the table shrinks to a few variables.",
+          "code": {
+            "language": "typescript",
+            "content": "// Climbing stairs: ways(i) = ways(i-1) + ways(i-2)\nlet a = 1, b = 1;\nfor (let i = 2; i <= n; i++) {\n  const c = a + b;\n  a = b;\n  b = c;\n}\nreturn b;"
+          },
+          "callout": {
+            "kind": "note",
+            "text": "Define the state ('what does dp[i] MEAN?') and the transition ('how does dp[i] use smaller entries?'). Those two lines are 90% of any DP."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the climbing-stairs transition (ways to reach step i):",
+          "codeTemplate": "dp[i] = dp[i - 1] + dp[i - ___];",
+          "blanks": [{ "answer": "2", "accept": ["2"] }],
+          "explanation": "You arrive at step i from one step below or two steps below, so dp[i] = dp[i-1] + dp[i-2]."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What are the two things to pin down for any DP?",
+          "options": [
+            "The state's meaning and the transition between states",
+            "The sort order and the pivot",
+            "The two pointers' speeds",
+            "The hash function and the bucket count"
+          ],
+          "correctIndex": 0,
+          "explanation": "Defining what each dp entry means and how it's built from smaller ones is the core of DP."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "climbing-stairs",
+      "title": "Counting Staircases",
+      "difficulty": "easy",
+      "pattern": "dp",
+      "realWorld": "A user climbs a staircase taking 1 or 2 steps at a time. How many distinct ways can they reach the top — useful for a quirky fitness app stat.",
+      "statement": "You're climbing a staircase of `n` steps. Each move you climb 1 or 2 steps. Return the number of distinct ways to reach the top.",
+      "hints": [
+        "To reach step n you came from step n-1 (a 1-step) or n-2 (a 2-step).",
+        "So ways(n) = ways(n-1) + ways(n-2) — it's Fibonacci.",
+        "Base cases: ways(0) = 1, ways(1) = 1."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "n = 5. How many distinct ways to climb?",
+          "code": {
+            "language": "typescript",
+            "content": "// ways: 1,1,2,3,5,8 -> ways(5) = 8"
+          },
+          "options": ["5", "8", "13", "6"],
+          "correctIndex": 1,
+          "explanation": "The counts follow Fibonacci: 1, 2, 3, 5, 8 — so 8 ways for 5 steps."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Count ways where each state builds on the previous two. Pattern?",
+          "options": ["Dynamic Programming", "Greedy", "Backtracking", "Binary Search"],
+          "correctIndex": 0,
+          "explanation": "Overlapping subproblems (ways to reach each step) make this DP."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function climbStairs(n: number): number {\n  let a = 1; // ways to reach step i-2\n  let b = 1; // ways to reach step i-1\n  for (let i = 2; i <= n; i++) {\n    const c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+        "walkthrough": "Ways to reach a step equal ways to reach the two steps below it (you took a single or double step to arrive). That's Fibonacci. Rolling two variables forward avoids an array, giving O(n) time and O(1) space.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "house-robber",
+      "title": "Rob the Street",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "A planner picks non-adjacent houses to maximize loot — adjacent houses share an alarm, so you can't take two in a row.",
+      "statement": "Given `nums` where `nums[i]` is the money in house i, return the maximum you can collect without taking two adjacent houses.",
+      "hints": [
+        "At each house you either skip it (keep the best so far) or take it (plus the best up to two houses back).",
+        "dp[i] = max(dp[i-1], dp[i-2] + nums[i]).",
+        "Track just the last two results."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [2, 7, 9, 3, 1]. Maximum non-adjacent sum?",
+          "code": {
+            "language": "typescript",
+            "content": "// take 2 + 9 + 1 = 12  (houses 0, 2, 4)"
+          },
+          "options": ["11", "12", "13", "10"],
+          "correctIndex": 1,
+          "explanation": "Robbing houses 0, 2, and 4 (2 + 9 + 1) yields 12, the best non-adjacent total."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the choice at house i (skip vs take):",
+          "codeTemplate": "next = Math.max(cur, prev + ___);",
+          "blanks": [{ "answer": "x", "accept": ["x", "nums[i]"] }],
+          "explanation": "Taking house i adds its value x to the best total from two houses back (prev)."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function rob(nums: number[]): number {\n  let prev = 0; // best up to i-2\n  let cur = 0;  // best up to i-1\n  for (const x of nums) {\n    const next = Math.max(cur, prev + x);\n    prev = cur;\n    cur = next;\n  }\n  return cur;\n}",
+        "walkthrough": "At each house decide: skip it and keep the running best (cur), or take it and add its value to the best from two houses ago (prev). Carrying just those two values forward gives the answer in O(n) time, O(1) space.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "coin-change",
+      "title": "Fewest Coins",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "A vending machine must return a given amount of change using the fewest coins from its available denominations.",
+      "statement": "Given coin denominations `coins` and an `amount`, return the minimum number of coins that sum to `amount`, or -1 if it can't be made.",
+      "hints": [
+        "dp[a] = fewest coins to make amount a.",
+        "For each coin, dp[a] could be dp[a - coin] + 1.",
+        "Start dp[0] = 0; everything else begins as 'impossible' (Infinity)."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "coins = [1, 2, 5], amount = 11. Minimum coins?",
+          "code": {
+            "language": "typescript",
+            "content": "// 5 + 5 + 1 = 11  -> 3 coins"
+          },
+          "options": ["2", "3", "4", "11"],
+          "correctIndex": 1,
+          "explanation": "5 + 5 + 1 uses 3 coins, the fewest possible for 11."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why initialize dp[a] (a > 0) to Infinity?",
+          "options": [
+            "It marks amounts not yet reachable, so min() works",
+            "To make the array sorted",
+            "Because coins can be negative",
+            "To count permutations"
+          ],
+          "correctIndex": 0,
+          "explanation": "Infinity means 'no way found yet'; taking the min with dp[a-coin]+1 then fills in reachable amounts."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function coinChange(coins: number[], amount: number): number {\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const coin of coins) {\n      if (coin <= a) dp[a] = Math.min(dp[a], dp[a - coin] + 1);\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}",
+        "walkthrough": "dp[a] holds the fewest coins to make amount a. Build it up from 1 to amount: for each coin that fits, making a could reuse the best solution for (a − coin) plus one more coin. If dp[amount] is still Infinity, the amount is unreachable (-1). O(amount × coins).",
+        "complexity": { "time": "O(amount·coins)", "space": "O(amount)" }
+      }
+    }
+  ]
+}

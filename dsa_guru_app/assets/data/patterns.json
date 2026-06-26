@@ -1,0 +1,258 @@
+{
+  "version": 2,
+  "patterns": [
+    {
+      "id": "two-pointers",
+      "name": "Two Pointers",
+      "whenToUse": "When you're searching a sorted array (or string) for a pair/triplet that meets a condition, or comparing elements from both ends. Lets you avoid a nested loop.",
+      "telltaleSigns": [
+        "Input is sorted, or sorting it first is allowed",
+        "You're asked about a pair/triplet that sums to a target",
+        "You need the longest/shortest span between two ends",
+        "Brute force is O(n²) over all pairs"
+      ],
+      "template": "let left = 0, right = arr.length - 1;\nwhile (left < right) {\n  const value = arr[left] + arr[right];\n  if (value === target) return [left, right];\n  if (value < target) left++;\n  else right--;\n}",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "sliding-window",
+      "name": "Sliding Window",
+      "whenToUse": "When you need the best contiguous subarray/substring (longest, shortest, max sum) under a constraint.",
+      "telltaleSigns": [
+        "Question says 'contiguous' or 'subarray/substring'",
+        "Asks for longest/shortest/max/min window meeting a rule",
+        "A brute force re-scans overlapping ranges"
+      ],
+      "template": "let left = 0, best = 0;\nfor (let right = 0; right < arr.length; right++) {\n  // expand with arr[right]\n  while (/* window invalid */) { /* shrink with arr[left++] */ }\n  best = Math.max(best, right - left + 1);\n}",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "hashing",
+      "name": "Hashing / Frequency Map",
+      "whenToUse": "When you need O(1) membership checks or counts of things you've already seen.",
+      "telltaleSigns": [
+        "'Have I seen this before?'",
+        "Counting duplicates / anagrams",
+        "Need complement lookup (target - x) in one pass"
+      ],
+      "template": "const seen = new Map();\nfor (let i = 0; i < arr.length; i++) {\n  if (seen.has(target - arr[i])) return [seen.get(target - arr[i]), i];\n  seen.set(arr[i], i);\n}",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "binary-search",
+      "name": "Binary Search",
+      "whenToUse": "When the search space is sorted (or monotonic) and you can halve it each step by answering 'too low or too high?'.",
+      "telltaleSigns": [
+        "Sorted array / rotated sorted array",
+        "'Find the minimum/maximum value that satisfies…'",
+        "Target time better than O(n) — usually O(log n)"
+      ],
+      "template": "let lo = 0, hi = arr.length - 1;\nwhile (lo <= hi) {\n  const mid = (lo + hi) >> 1;\n  if (arr[mid] === target) return mid;\n  if (arr[mid] < target) lo = mid + 1;\n  else hi = mid - 1;\n}\nreturn -1;",
+      "complexity": { "time": "O(log n)", "space": "O(1)" }
+    },
+    {
+      "id": "stack",
+      "name": "Stack (LIFO)",
+      "whenToUse": "When the most recent unmatched item matters — matching pairs, undo, or evaluating nested structure.",
+      "telltaleSigns": [
+        "Balanced brackets / parsing",
+        "'Most recent' or 'nearest previous' element",
+        "Nested or reverse-order processing"
+      ],
+      "template": "const stack = [];\nfor (const ch of s) {\n  if (isOpen(ch)) stack.push(ch);\n  else if (stack.pop() !== match(ch)) return false;\n}\nreturn stack.length === 0;",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "monotonic-stack",
+      "name": "Monotonic Stack",
+      "whenToUse": "When you need the next/previous greater or smaller element for every position in one pass.",
+      "telltaleSigns": [
+        "'Next greater element', 'daily temperatures'",
+        "Largest rectangle / span problems",
+        "You keep a stack that stays sorted"
+      ],
+      "template": "const stack = []; // indices, decreasing values\nfor (let i = 0; i < n; i++) {\n  while (stack.length && arr[stack.at(-1)] < arr[i]) {\n    const j = stack.pop();\n    res[j] = arr[i];\n  }\n  stack.push(i);\n}",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "queue",
+      "name": "Queue (FIFO)",
+      "whenToUse": "When items must be processed in arrival order — scheduling, buffering, or BFS frontiers.",
+      "telltaleSigns": [
+        "'First come, first served'",
+        "Level-by-level processing",
+        "Streaming / buffering"
+      ],
+      "template": "const queue = [start];\nwhile (queue.length) {\n  const node = queue.shift();\n  for (const next of neighbors(node)) queue.push(next);\n}",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "fast-slow-pointers",
+      "name": "Fast & Slow Pointers",
+      "whenToUse": "On linked lists (or sequences) to find a cycle, the middle, or the nth-from-end in one pass with O(1) memory.",
+      "telltaleSigns": [
+        "Linked list cycle detection",
+        "Find the middle node",
+        "Constant-space traversal at two speeds"
+      ],
+      "template": "let slow = head, fast = head;\nwhile (fast && fast.next) {\n  slow = slow.next;\n  fast = fast.next.next;\n  if (slow === fast) return true; // cycle\n}\nreturn false;",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "linked-list",
+      "name": "Linked List Manipulation",
+      "whenToUse": "When you must re-wire next pointers — reversing, merging, or removing nodes.",
+      "telltaleSigns": [
+        "Reverse a list / sublist",
+        "Merge two sorted lists",
+        "Re-order or remove nodes in place"
+      ],
+      "template": "let prev = null, cur = head;\nwhile (cur) {\n  const next = cur.next;\n  cur.next = prev;\n  prev = cur;\n  cur = next;\n}\nreturn prev;",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "dfs",
+      "name": "Depth-First Search (DFS)",
+      "whenToUse": "To explore a tree/graph as deep as possible before backtracking — traversal, path, and aggregate questions.",
+      "telltaleSigns": [
+        "Tree traversal / path sum / depth",
+        "'Explore all the way down then back up'",
+        "Recursion feels natural"
+      ],
+      "template": "function dfs(node) {\n  if (!node) return 0;\n  const left = dfs(node.left);\n  const right = dfs(node.right);\n  return 1 + Math.max(left, right);\n}",
+      "complexity": { "time": "O(n)", "space": "O(h)" }
+    },
+    {
+      "id": "recursion",
+      "name": "Recursion",
+      "whenToUse": "When a problem is defined in terms of smaller versions of itself with a clear base case.",
+      "telltaleSigns": [
+        "Self-similar subproblems",
+        "Trees / divide and conquer",
+        "A base case + a recursive case"
+      ],
+      "template": "function solve(state) {\n  if (isBase(state)) return baseValue;\n  return combine(solve(smaller(state)));\n}",
+      "complexity": { "time": "varies", "space": "O(depth)" }
+    },
+    {
+      "id": "bfs",
+      "name": "Breadth-First Search (BFS)",
+      "whenToUse": "For shortest path in an unweighted graph or level-order traversal of a tree.",
+      "telltaleSigns": [
+        "'Shortest number of steps' in an unweighted graph",
+        "Level-order / nearest-first exploration",
+        "Grid flood fill by distance"
+      ],
+      "template": "const queue = [[start, 0]];\nconst seen = new Set([start]);\nwhile (queue.length) {\n  const [node, dist] = queue.shift();\n  if (node === goal) return dist;\n  for (const nb of neighbors(node)) if (!seen.has(nb)) { seen.add(nb); queue.push([nb, dist + 1]); }\n}",
+      "complexity": { "time": "O(V + E)", "space": "O(V)" }
+    },
+    {
+      "id": "graph",
+      "name": "Graph Traversal",
+      "whenToUse": "When data is a network of nodes and edges — connectivity, components, cycles, ordering.",
+      "telltaleSigns": [
+        "Nodes connected by edges / a grid of cells",
+        "Count islands / connected components",
+        "Detect cycles / topological order"
+      ],
+      "template": "const seen = new Set();\nfunction dfs(node) {\n  seen.add(node);\n  for (const nb of adj[node]) if (!seen.has(nb)) dfs(nb);\n}",
+      "complexity": { "time": "O(V + E)", "space": "O(V)" }
+    },
+    {
+      "id": "dp",
+      "name": "Dynamic Programming",
+      "whenToUse": "When a problem has overlapping subproblems and optimal substructure — count ways, min/max cost, can-you-reach.",
+      "telltaleSigns": [
+        "'How many ways' / 'min or max cost'",
+        "Choices at each step that affect the future",
+        "Brute-force recursion recomputes the same states"
+      ],
+      "template": "const dp = new Array(n + 1).fill(0);\ndp[0] = 1;\nfor (let i = 1; i <= n; i++) {\n  dp[i] = dp[i - 1] + dp[i - 2];\n}\nreturn dp[n];",
+      "complexity": { "time": "O(n·states)", "space": "O(states)" }
+    },
+    {
+      "id": "memoization",
+      "name": "Memoization (Top-Down DP)",
+      "whenToUse": "When recursion repeats work — cache each subproblem's answer the first time you compute it.",
+      "telltaleSigns": [
+        "Recursive solution that recomputes states",
+        "Exponential brute force you want to make polynomial",
+        "Natural recursive structure (trees, choices)"
+      ],
+      "template": "const memo = new Map();\nfunction f(n) {\n  if (n <= 1) return n;\n  if (memo.has(n)) return memo.get(n);\n  const r = f(n - 1) + f(n - 2);\n  memo.set(n, r);\n  return r;\n}",
+      "complexity": { "time": "O(states)", "space": "O(states)" }
+    },
+    {
+      "id": "heap",
+      "name": "Heap / Priority Queue",
+      "whenToUse": "When you repeatedly need the smallest/largest item, or the top-k, without fully sorting.",
+      "telltaleSigns": [
+        "'Top k', 'k closest', 'k largest'",
+        "Merge k sorted lists / streaming median",
+        "Always pull the current best"
+      ],
+      "template": "// Min-heap of size k keeps the k largest seen so far\nfor (const x of nums) {\n  heap.push(x);\n  if (heap.size() > k) heap.pop();\n}\nreturn heap.peek(); // kth largest",
+      "complexity": { "time": "O(n log k)", "space": "O(k)" }
+    },
+    {
+      "id": "backtracking",
+      "name": "Backtracking",
+      "whenToUse": "To build every valid combination/permutation/arrangement by choosing, recursing, and undoing the choice.",
+      "telltaleSigns": [
+        "'All subsets / permutations / combinations'",
+        "Constraint satisfaction (N-Queens, Sudoku)",
+        "Build a candidate, abandon when it can't work"
+      ],
+      "template": "function backtrack(path, choices) {\n  if (isComplete(path)) { results.push([...path]); return; }\n  for (const c of choices) {\n    path.push(c);\n    backtrack(path, remaining(choices, c));\n    path.pop(); // undo\n  }\n}",
+      "complexity": { "time": "exponential", "space": "O(depth)" }
+    },
+    {
+      "id": "intervals",
+      "name": "Intervals",
+      "whenToUse": "When working with ranges that may overlap — merge, insert, or count overlaps. Usually sort by start first.",
+      "telltaleSigns": [
+        "Inputs are [start, end] ranges",
+        "'Merge overlapping' / 'can attend all meetings'",
+        "Sort by start, then sweep"
+      ],
+      "template": "intervals.sort((a, b) => a[0] - b[0]);\nconst merged = [intervals[0]];\nfor (const [s, e] of intervals.slice(1)) {\n  const last = merged.at(-1);\n  if (s <= last[1]) last[1] = Math.max(last[1], e);\n  else merged.push([s, e]);\n}",
+      "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    },
+    {
+      "id": "greedy",
+      "name": "Greedy",
+      "whenToUse": "When a locally optimal choice at each step provably leads to a global optimum.",
+      "telltaleSigns": [
+        "'Maximum/minimum' with an obvious best next move",
+        "Sort then take in order",
+        "No need to reconsider past choices"
+      ],
+      "template": "let reach = 0;\nfor (let i = 0; i < n; i++) {\n  if (i > reach) return false;\n  reach = Math.max(reach, i + nums[i]);\n}\nreturn true;",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "trie",
+      "name": "Trie (Prefix Tree)",
+      "whenToUse": "When you store and query many strings by shared prefix — autocomplete, prefix search, word dictionaries.",
+      "telltaleSigns": [
+        "'Starts with' / prefix queries",
+        "Insert + search many words",
+        "Autocomplete / spell-check"
+      ],
+      "template": "class Trie {\n  root = {};\n  insert(word) {\n    let node = this.root;\n    for (const ch of word) node = (node[ch] ??= {});\n    node.end = true;\n  }\n}",
+      "complexity": { "time": "O(L) per op", "space": "O(total chars)" }
+    },
+    {
+      "id": "sorting",
+      "name": "Sorting",
+      "whenToUse": "When order unlocks a simpler solution — dedupe, two-pointer setups, greedy, or grouping.",
+      "telltaleSigns": [
+        "A problem gets easy if the data were sorted",
+        "Comparisons / rankings",
+        "Pre-step for two-pointers, greedy, intervals"
+      ],
+      "template": "arr.sort((a, b) => a - b); // numeric ascending\n// now neighbors are adjacent: dedupe, pair, or sweep",
+      "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    }
+  ]
+}

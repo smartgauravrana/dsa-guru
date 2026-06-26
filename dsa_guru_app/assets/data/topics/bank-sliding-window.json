@@ -1,0 +1,68 @@
+{
+  "id": "bank-sliding-window",
+  "title": "Sliding Window — Practice",
+  "blurb": "Best spans, profits, and windows under a constraint.",
+  "difficulty": "medium",
+  "patterns": ["sliding-window"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-best-time-stock",
+      "title": "Best Time to Buy & Sell Stock",
+      "difficulty": "easy",
+      "pattern": "sliding-window",
+      "realWorld": "Given a day-by-day price history, find the single buy-then-later-sell that maximizes profit.",
+      "statement": "Given `prices` where `prices[i]` is the price on day i, return the max profit from buying on one day and selling on a later day (0 if no profit is possible).",
+      "hints": [
+        "Track the lowest price seen so far (the best day to have bought).",
+        "At each day, the best sell profit is today's price minus that minimum."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "prices = [7, 1, 5, 3, 6, 4]. Max profit?",
+          "code": {
+            "language": "typescript",
+            "content": "// buy at 1 (day 1), sell at 6 (day 4) -> 5"
+          },
+          "options": ["4", "5", "6", "7"],
+          "correctIndex": 1,
+          "explanation": "Buy at 1 and sell at 6 gives a profit of 5, the maximum."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxProfit(prices: number[]): number {\n  let minPrice = Infinity;\n  let best = 0;\n  for (const p of prices) {\n    minPrice = Math.min(minPrice, p);\n    best = Math.max(best, p - minPrice);\n  }\n  return best;\n}",
+        "walkthrough": "Sweep once, remembering the cheapest price seen so far as the implicit 'buy' day. Each day's candidate profit is its price minus that running minimum; keep the best. A left/right window where left tracks the min — O(n), O(1).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-char-replacement",
+      "title": "Longest Repeating Character Replacement",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "You may recolor up to k tiles in a row; find the longest run you can make a single color.",
+      "statement": "Given a string `s` and integer `k`, you may replace at most `k` characters. Return the length of the longest substring of one repeated character achievable.",
+      "hints": [
+        "A window is valid if (window length − count of its most frequent char) ≤ k.",
+        "Grow right; when invalid, shrink left."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Longest window where (size − majority count) ≤ k. Pattern?",
+          "options": ["Sliding Window", "Two Pointers (sorted)", "Binary Search", "Hashing only"],
+          "correctIndex": 0,
+          "explanation": "A variable window with a frequency map tracking the dominant character is sliding window."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function characterReplacement(s: string, k: number): number {\n  const count = new Map<string, number>();\n  let left = 0;\n  let maxFreq = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    count.set(s[right], (count.get(s[right]) ?? 0) + 1);\n    maxFreq = Math.max(maxFreq, count.get(s[right])!);\n    while ((right - left + 1) - maxFreq > k) {\n      count.set(s[left], count.get(s[left])! - 1);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+        "walkthrough": "A window is fixable into one character when the number of non-majority characters (window size minus the most frequent count) is at most k. Expand right, and whenever that budget is exceeded, shrink from the left. Track the largest valid window — O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

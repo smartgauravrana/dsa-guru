@@ -1,0 +1,215 @@
+{
+  "id": "sliding-window",
+  "title": "Sliding Window",
+  "blurb": "Grow and shrink a window over a sequence to answer subarray questions in one pass.",
+  "difficulty": "intermediate",
+  "patterns": ["sliding-window"],
+  "lessons": [
+    {
+      "id": "fixed-windows",
+      "title": "The Window That Slides",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Reuse work instead of recomputing",
+          "body": "A brute force re-sums every length-k block from scratch — O(n·k). A sliding window keeps a running total: when it moves one step right, it ADDS the entering element and SUBTRACTS the leaving one. One pass, O(n).",
+          "code": {
+            "language": "typescript",
+            "content": "let sum = 0;\nfor (let i = 0; i < k; i++) sum += nums[i]; // first window\nlet best = sum;\nfor (let i = k; i < nums.length; i++) {\n  sum += nums[i] - nums[i - k]; // slide by one\n  best = Math.max(best, sum);\n}"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "Fixed-size windows are the easiest case: the window length never changes, so you just add one and drop one each step."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [2, 1, 5, 1, 3, 2], k = 3. Maximum window sum?",
+          "code": {
+            "language": "typescript",
+            "content": "// [2,1,5]=8  [1,5,1]=7  [5,1,3]=9  [1,3,2]=6"
+          },
+          "options": ["8", "9", "7", "11"],
+          "correctIndex": 1,
+          "explanation": "The window [5,1,3] sums to 9, the largest of the four length-3 windows."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the slide step (add entering, drop leaving):",
+          "codeTemplate": "sum += nums[i] - nums[i - ___];",
+          "blanks": [{ "answer": "k", "accept": ["k"] }],
+          "explanation": "The element leaving the window is k positions behind the one entering."
+        }
+      ]
+    },
+    {
+      "id": "variable-windows",
+      "title": "Windows That Grow & Shrink",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Expand right, shrink left",
+          "body": "When the window size isn't fixed, you grow it by moving `right` and, whenever it breaks a rule, shrink it by moving `left` until it's valid again. Each pointer only ever moves forward, so the whole scan is still O(n).",
+          "code": {
+            "language": "typescript",
+            "content": "let left = 0, best = 0;\nfor (let right = 0; right < n; right++) {\n  // include arr[right]\n  while (/* window is invalid */) {\n    // remove arr[left]; left++\n  }\n  best = Math.max(best, right - left + 1);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Track what's inside the window",
+          "body": "A Set or Map usually rides along with the window to remember its contents — characters seen, counts, or a running sum — so you can test the rule in O(1) as the window moves.",
+          "callout": {
+            "kind": "note",
+            "text": "Telltale signs: the words 'contiguous', 'subarray', or 'substring' plus 'longest', 'shortest', 'max', or 'min'."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Longest substring with all distinct characters.' Which pattern?",
+          "options": ["Sliding Window", "Binary Search", "Backtracking", "Hashing only"],
+          "correctIndex": 0,
+          "explanation": "A contiguous substring optimized for length under a constraint is the sliding-window signal."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why is the expand/shrink scan O(n) and not O(n²)?",
+          "options": [
+            "Each pointer moves forward at most n times total",
+            "The window is always size 1",
+            "It sorts the input first",
+            "It uses recursion"
+          ],
+          "correctIndex": 0,
+          "explanation": "left and right each advance at most n steps across the whole run, so the total work is linear."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "max-window-sum",
+      "title": "Best Revenue Streak",
+      "difficulty": "easy",
+      "pattern": "sliding-window",
+      "realWorld": "You have daily revenue numbers and want the best total over any run of exactly k consecutive days, to feature in a report.",
+      "statement": "Given an array `nums` and an integer `k`, return the maximum sum of any contiguous subarray of length exactly `k`.",
+      "hints": [
+        "Don't re-add k numbers every step.",
+        "Compute the first window's sum, then slide.",
+        "Sliding adds the new element and removes the one that fell off the left."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Best sum over a fixed-length contiguous run. Pattern?",
+          "options": ["Sliding Window (fixed)", "Two Pointers", "Dynamic Programming", "Heap"],
+          "correctIndex": 0,
+          "explanation": "Fixed-length contiguous + max sum is a fixed sliding window."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the running-sum update as the window slides right by one:",
+          "codeTemplate": "sum += nums[i] - nums[i - k]; best = Math.max(best, ___);",
+          "blanks": [{ "answer": "sum", "accept": ["sum"] }],
+          "explanation": "After updating the running sum, compare it against the best seen so far."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxWindowSum(nums: number[], k: number): number {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best;\n}",
+        "walkthrough": "Seed the sum with the first k elements. Then slide: each step adds the entering element and subtracts the one leaving on the left, so updating the sum is O(1). Track the maximum as you go — a single O(n) pass.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "longest-unique-substring",
+      "title": "Longest Unique Session",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "From a string of page-visit codes, find the longest stretch a user browsed with no repeated page — the longest 'all-unique' run.",
+      "statement": "Given a string `s`, return the length of the longest substring that contains no repeated character.",
+      "hints": [
+        "Grow the window by moving right and adding characters to a Set.",
+        "When the new character is already inside, shrink from the left until it's gone.",
+        "Track the largest window length seen."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "s = \"abcabcbb\". Length of the longest substring without repeats?",
+          "code": {
+            "language": "typescript",
+            "content": "// \"abc\" is the longest all-unique window -> length 3"
+          },
+          "options": ["2", "3", "4", "8"],
+          "correctIndex": 1,
+          "explanation": "\"abc\" (and \"bca\", \"cab\") have length 3; no window of 4 stays unique."
+        },
+        {
+          "type": "mcq",
+          "prompt": "When `s[right]` is already in the window, what do you do?",
+          "options": [
+            "Shrink from the left until the duplicate is removed",
+            "Reset the whole window to empty",
+            "Move right back to the start",
+            "Skip this character entirely"
+          ],
+          "correctIndex": 0,
+          "explanation": "Advance left (removing characters) only until the duplicate leaves, preserving the rest of the valid window."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function lengthOfLongest(s: string): number {\n  const seen = new Set<string>();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    while (seen.has(s[right])) {\n      seen.delete(s[left]);\n      left++;\n    }\n    seen.add(s[right]);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+        "walkthrough": "The window [left, right] always holds distinct characters. Each step tries to extend right; if that introduces a duplicate, left advances (dropping characters from the Set) until the window is unique again. Both pointers only move forward, so it's O(n).",
+        "complexity": { "time": "O(n)", "space": "O(min(n, alphabet))" }
+      }
+    },
+    {
+      "id": "min-subarray-sum",
+      "title": "Fewest Days to Quota",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "Given daily sales, find the SHORTEST run of consecutive days whose total reaches a quota — the fastest way to hit the number.",
+      "statement": "Given a positive integer `target` and an array `nums` of positive integers, return the minimal length of a contiguous subarray whose sum is ≥ `target`. Return 0 if none exists.",
+      "hints": [
+        "Grow the window with right, adding to a running sum.",
+        "Once the sum is big enough, try to SHRINK from the left to find a shorter valid window.",
+        "Record the smallest window length whenever the sum qualifies."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "target = 7, nums = [2, 3, 1, 2, 4, 3]. Minimal qualifying window length?",
+          "code": {
+            "language": "typescript",
+            "content": "// [4,3] sums to 7 with length 2 — the shortest"
+          },
+          "options": ["1", "2", "3", "0"],
+          "correctIndex": 1,
+          "explanation": "[4, 3] reaches 7 with length 2; no single element is ≥ 7."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Shortest contiguous run meeting a sum threshold. Pattern?",
+          "options": ["Sliding Window (variable)", "Binary Search", "Greedy", "DFS"],
+          "correctIndex": 0,
+          "explanation": "Shortest contiguous subarray under a constraint is a variable-size sliding window."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function minSubArrayLen(target: number, nums: number[]): number {\n  let left = 0;\n  let sum = 0;\n  let best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left];\n      left++;\n    }\n  }\n  return best === Infinity ? 0 : best;\n}",
+        "walkthrough": "Expand right, accumulating the sum. The instant the window's sum reaches the target, shrink from the left as far as possible while still qualifying, recording the smallest length each time. Because all numbers are positive, shrinking always lowers the sum, so the logic is sound — O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

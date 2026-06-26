@@ -1,0 +1,101 @@
+{
+  "id": "bank-linked-list",
+  "title": "Linked Lists — Practice",
+  "blurb": "Merge, remove, and reorder by re-wiring pointers.",
+  "difficulty": "medium",
+  "patterns": ["linked-list", "fast-slow-pointers"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-merge-two-lists",
+      "title": "Merge Two Sorted Lists",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "realWorld": "Two already-sorted activity feeds are merged into one chronological stream.",
+      "statement": "Given the heads of two sorted linked lists, splice them into one sorted list and return its head.",
+      "hints": [
+        "Use a dummy head so you don't special-case the first node.",
+        "Always attach the smaller current node, then advance that list."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why start with a dummy node?",
+          "options": [
+            "It removes the special case for choosing the first node",
+            "It sorts the lists",
+            "It makes the lists circular",
+            "It saves memory"
+          ],
+          "correctIndex": 0,
+          "explanation": "A dummy head lets you append uniformly and just return dummy.next at the end."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction mergeTwoLists(a: ListNode | null, b: ListNode | null): ListNode | null {\n  const dummy: ListNode = { val: 0, next: null };\n  let tail = dummy;\n  while (a && b) {\n    if (a.val <= b.val) { tail.next = a; a = a.next; }\n    else { tail.next = b; b = b.next; }\n    tail = tail.next;\n  }\n  tail.next = a ?? b;\n  return dummy.next;\n}",
+        "walkthrough": "Build the result behind a dummy head, repeatedly attaching whichever list's current node is smaller and advancing it. When one list runs out, link the remainder of the other. O(n + m), constant extra space.",
+        "complexity": { "time": "O(n + m)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-remove-nth-end",
+      "title": "Remove Nth Node From End",
+      "difficulty": "medium",
+      "pattern": "fast-slow-pointers",
+      "realWorld": "Drop the nth-most-recent entry from a history list in a single pass.",
+      "statement": "Given the head of a list and integer `n`, remove the nth node from the end and return the head.",
+      "hints": [
+        "Advance a fast pointer n nodes ahead first.",
+        "Then move fast and slow together; slow stops just before the target."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Two pointers a fixed gap apart to find the nth-from-end in one pass. Pattern?",
+          "options": ["Fast & Slow (gap) Pointers", "Hashing", "Sliding Window", "Recursion"],
+          "correctIndex": 0,
+          "explanation": "A leading pointer n ahead lets the trailing pointer land just before the node to remove."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction removeNthFromEnd(head: ListNode | null, n: number): ListNode | null {\n  const dummy: ListNode = { val: 0, next: head };\n  let fast: ListNode | null = dummy;\n  let slow: ListNode = dummy;\n  for (let i = 0; i < n; i++) fast = fast!.next;\n  while (fast!.next) { fast = fast!.next; slow = slow.next!; }\n  slow.next = slow.next!.next;\n  return dummy.next;\n}",
+        "walkthrough": "Push fast n nodes ahead of slow, then advance both until fast hits the last node. Now slow sits right before the target, so unlink it. The dummy head cleanly handles removing the original head. Single pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-reorder-list",
+      "title": "Reorder List",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "realWorld": "Interleave a queue's front and back so attendees alternate first-last-second-second-last for fair seating.",
+      "statement": "Reorder list L0→L1→…→Ln to L0→Ln→L1→Ln−1→… in place, without changing node values.",
+      "hints": [
+        "Find the middle with fast/slow.",
+        "Reverse the second half, then weave the two halves together."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which three sub-skills combine here?",
+          "options": [
+            "Find middle, reverse second half, merge alternately",
+            "Sort, binary search, merge",
+            "Hash, count, rebuild",
+            "Two pointers from both ends with swaps"
+          ],
+          "correctIndex": 0,
+          "explanation": "Reorder List is the composition of find-middle, reverse, and alternate-merge."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction reorderList(head: ListNode | null): void {\n  if (!head || !head.next) return;\n  // 1) middle\n  let slow = head, fast = head;\n  while (fast.next && fast.next.next) { slow = slow.next!; fast = fast.next.next; }\n  // 2) reverse second half\n  let second = slow.next;\n  slow.next = null;\n  let prev: ListNode | null = null;\n  while (second) { const nxt = second.next; second.next = prev; prev = second; second = nxt; }\n  // 3) merge halves\n  let first: ListNode | null = head;\n  let back = prev;\n  while (back) {\n    const t1 = first!.next;\n    const t2 = back.next;\n    first!.next = back;\n    back.next = t1;\n    first = t1;\n    back = t2;\n  }\n}",
+        "walkthrough": "Split the list at its middle (fast/slow), reverse the back half, then zip the two halves together one node at a time. Each phase is O(n) and works in place with O(1) extra memory.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

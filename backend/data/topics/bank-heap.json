@@ -1,0 +1,68 @@
+{
+  "id": "bank-heap",
+  "title": "Heap / Priority Queue — Practice",
+  "blurb": "Always pull the current best without sorting everything.",
+  "difficulty": "medium",
+  "patterns": ["heap"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-kth-largest",
+      "title": "Kth Largest Element",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "A leaderboard surfaces the kth-highest score from a large stream without fully sorting it.",
+      "statement": "Given an array `nums` and integer `k`, return the kth largest element.",
+      "hints": [
+        "Keep a MIN-heap of size k.",
+        "The smallest of the k largest sits at the heap's root."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Maintain the k largest seen with a size-k min-heap. Pattern?",
+          "options": ["Heap / Priority Queue", "Two Pointers", "Binary Search", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "A bounded min-heap keeping the top k is the heap pattern; its root is the kth largest."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class MinHeap {\n  private heap: number[] = [];\n  size(): number { return this.heap.length; }\n  peek(): number { return this.heap[0]; }\n  push(v: number): void {\n    this.heap.push(v);\n    let i = this.heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (this.heap[p] <= this.heap[i]) break;\n      [this.heap[p], this.heap[i]] = [this.heap[i], this.heap[p]];\n      i = p;\n    }\n  }\n  pop(): number {\n    const top = this.heap[0];\n    const last = this.heap.pop()!;\n    if (this.heap.length) {\n      this.heap[0] = last;\n      let i = 0;\n      const n = this.heap.length;\n      while (true) {\n        let smallest = i;\n        const l = 2 * i + 1;\n        const r = 2 * i + 2;\n        if (l < n && this.heap[l] < this.heap[smallest]) smallest = l;\n        if (r < n && this.heap[r] < this.heap[smallest]) smallest = r;\n        if (smallest === i) break;\n        [this.heap[smallest], this.heap[i]] = [this.heap[i], this.heap[smallest]];\n        i = smallest;\n      }\n    }\n    return top;\n  }\n}\n\nfunction findKthLargest(nums: number[], k: number): number {\n  const heap = new MinHeap();\n  for (const n of nums) {\n    heap.push(n);\n    if (heap.size() > k) heap.pop(); // drop the smallest\n  }\n  return heap.peek();\n}",
+        "walkthrough": "Stream the numbers into a min-heap, popping whenever it exceeds size k so it always holds the k largest seen. The root — the smallest of those k — is exactly the kth largest overall. O(n log k) time, O(k) space.",
+        "complexity": { "time": "O(n log k)", "space": "O(k)" }
+      }
+    },
+    {
+      "id": "bank-last-stone-weight",
+      "title": "Last Stone Weight",
+      "difficulty": "easy",
+      "pattern": "heap",
+      "realWorld": "Repeatedly smash the two heaviest stones together until at most one remains; report its weight.",
+      "statement": "Each turn, take the two heaviest stones; if unequal, the difference goes back. Return the weight of the last remaining stone (or 0).",
+      "hints": [
+        "You always need the two largest — a MAX-heap fits.",
+        "Simulate with a max-heap (negate values to reuse a min-heap)."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "stones = [2, 7, 4, 1, 8, 1]. Last stone weight?",
+          "code": {
+            "language": "typescript",
+            "content": "// 8,7 -> 1 ; now [2,4,1,1,1] -> 4,2 -> 2 ; [2,1,1,1] -> 2,1 ->1 ; [1,1,1] ->1,1->0 ; [1,0]->1"
+          },
+          "options": ["0", "1", "2", "3"],
+          "correctIndex": 1,
+          "explanation": "Smashing the heaviest pair each round leaves a single stone of weight 1."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "// Reuse a max-heap by storing negated weights in a min-heap.\nfunction lastStoneWeight(stones: number[]): number {\n  const heap = new MinHeap();\n  for (const s of stones) heap.push(-s);\n  while (heap.size() > 1) {\n    const a = -heap.pop(); // largest\n    const b = -heap.pop(); // second largest\n    if (a !== b) heap.push(-(a - b));\n  }\n  return heap.size() ? -heap.peek() : 0;\n}",
+        "walkthrough": "A max-heap (here a min-heap of negated weights) hands you the two heaviest stones each round in O(log n). Smash them, pushing back the difference when they differ, until one or zero stones remain. O(n log n) overall.",
+        "complexity": { "time": "O(n log n)", "space": "O(n)" }
+      }
+    }
+  ]
+}

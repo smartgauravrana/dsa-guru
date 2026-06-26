@@ -1,0 +1,100 @@
+{
+  "id": "bank-dp",
+  "title": "Dynamic Programming — Practice",
+  "blurb": "Subsequences, partitions, and products.",
+  "difficulty": "medium",
+  "patterns": ["dp"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-lis",
+      "title": "Longest Increasing Subsequence",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "From a sequence of high scores, find the longest run that keeps improving (not necessarily consecutive).",
+      "statement": "Given `nums`, return the length of the longest strictly increasing subsequence.",
+      "hints": [
+        "Let dp[i] = LIS length ending exactly at index i.",
+        "dp[i] = 1 + max(dp[j]) over all j < i with nums[j] < nums[i]."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [10, 9, 2, 5, 3, 7, 101, 18]. LIS length?",
+          "code": {
+            "language": "typescript",
+            "content": "// e.g. 2, 3, 7, 101 -> length 4"
+          },
+          "options": ["3", "4", "5", "6"],
+          "correctIndex": 1,
+          "explanation": "[2, 3, 7, 101] (or [2,5,7,18], etc.) has length 4 — the longest increasing run."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function lengthOfLIS(nums: number[]): number {\n  const dp = new Array(nums.length).fill(1);\n  let best = 0;\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);\n    }\n    best = Math.max(best, dp[i]);\n  }\n  return best;\n}",
+        "walkthrough": "dp[i] is the longest increasing subsequence that ends at i. For each i, look back at every smaller earlier value and extend its best run. The answer is the largest dp value. O(n²) (a binary-search variant reaches O(n log n)).",
+        "complexity": { "time": "O(n²)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-word-break",
+      "title": "Word Break",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "A search bar segments a run-together query like 'applepie' into valid dictionary words.",
+      "statement": "Given a string `s` and a dictionary `wordDict`, return true if `s` can be segmented into a sequence of dictionary words.",
+      "hints": [
+        "dp[i] = can the first i characters be segmented?",
+        "dp[i] is true if some j has dp[j] true and s[j..i] is a word."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Can a prefix be built from earlier valid prefixes plus a word? Pattern?",
+          "options": ["Dynamic Programming", "Two Pointers", "Greedy", "Backtracking only"],
+          "correctIndex": 0,
+          "explanation": "Segmentability of each prefix builds on shorter prefixes — overlapping subproblems, i.e. DP."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function wordBreak(s: string, wordDict: string[]): boolean {\n  const words = new Set(wordDict);\n  const dp = new Array(s.length + 1).fill(false);\n  dp[0] = true; // empty prefix\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (dp[j] && words.has(s.slice(j, i))) {\n        dp[i] = true;\n        break;\n      }\n    }\n  }\n  return dp[s.length];\n}",
+        "walkthrough": "dp[i] answers 'can the first i characters be split into words?'. It's true when some split point j has a valid prefix (dp[j]) and the remaining piece s[j..i] is itself a word. Build up to dp[length]. O(n²) substrings checked against an O(1) set.",
+        "complexity": { "time": "O(n²)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-max-product-subarray",
+      "title": "Maximum Product Subarray",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "From a series of daily multiplicative returns, find the best contiguous stretch's total growth — negatives can flip a loss into a win.",
+      "statement": "Given `nums`, return the largest product of any contiguous subarray.",
+      "hints": [
+        "Negatives flip sign, so track BOTH the running max and running min.",
+        "A new minimum (very negative) can become the max when multiplied by another negative."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why track the running MINIMUM product, not just the maximum?",
+          "options": [
+            "A negative × the min (very negative) can become the new max",
+            "To sort the array",
+            "Minimums are always the answer",
+            "It isn't needed"
+          ],
+          "correctIndex": 0,
+          "explanation": "Two negatives multiply to a positive, so the most-negative running product can flip into the largest."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxProduct(nums: number[]): number {\n  let best = nums[0];\n  let curMax = nums[0];\n  let curMin = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    const n = nums[i];\n    const a = curMax * n;\n    const b = curMin * n;\n    curMax = Math.max(n, a, b);\n    curMin = Math.min(n, a, b);\n    best = Math.max(best, curMax);\n  }\n  return best;\n}",
+        "walkthrough": "Carry both the largest and smallest products ending at the current index, because multiplying by a negative swaps their roles. Each step recomputes both from the new element and the two previous extremes, updating the global best. One pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

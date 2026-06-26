@@ -1,0 +1,234 @@
+{
+  "id": "hashing-frequency",
+  "title": "Hashing & Frequency Maps",
+  "blurb": "Trade memory for speed. Look things up in O(1) and count what you've seen.",
+  "difficulty": "beginner",
+  "patterns": ["hashing"],
+  "lessons": [
+    {
+      "id": "why-hash-maps-are-fast",
+      "title": "Why Hash Maps Are Fast",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Jump straight to the answer",
+          "body": "A hash map turns a key into a bucket index by running it through a hash function. Because it computes WHERE to look instead of scanning, insert, lookup, and delete are all O(1) on average. That's the superpower: 'have I seen this before?' becomes instant.",
+          "visualizer": "hashmap"
+        },
+        {
+          "type": "concept",
+          "heading": "Map vs Set",
+          "body": "Use a Set when you only care whether something exists. Use a Map when you need to attach a value to each key — like a count, or the index where you saw it.",
+          "code": {
+            "language": "typescript",
+            "content": "const seen = new Set<number>();\nseen.add(7);\nseen.has(7); // true — O(1)\n\nconst index = new Map<number, number>();\nindex.set(7, 0);     // value 7 lives at position 0\nindex.get(7);        // 0"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "O(1) is AVERAGE. With pathological collisions it degrades, but for interviews you can treat Map/Set operations as constant time."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What is the average time to check `set.has(x)` on a hash set?",
+          "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+          "correctIndex": 0,
+          "explanation": "A hash set computes the bucket directly, so membership checks are O(1) on average."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "What does this print?",
+          "code": {
+            "language": "typescript",
+            "content": "const m = new Map();\nm.set('a', 1);\nm.set('a', 5);\nconsole.log(m.get('a'), m.size);"
+          },
+          "options": ["1 1", "5 1", "5 2", "undefined 2"],
+          "correctIndex": 1,
+          "explanation": "Setting the same key overwrites its value (now 5) and the size stays 1 — keys are unique."
+        }
+      ]
+    },
+    {
+      "id": "the-complement-trick",
+      "title": "Counting & the Complement Trick",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Count in one pass",
+          "body": "A frequency map counts occurrences as you go. Walk the data once, bumping each key's count. This powers anagrams, 'most common element', and duplicate detection — all in O(n).",
+          "code": {
+            "language": "typescript",
+            "content": "const count = new Map<string, number>();\nfor (const ch of word) {\n  count.set(ch, (count.get(ch) ?? 0) + 1);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The complement trick",
+          "body": "To find two numbers that sum to a target WITHOUT sorting, ask a different question: for each number x, have I already seen its complement (target − x)? Store each number as you pass it, and the lookup is O(1).",
+          "code": {
+            "language": "typescript",
+            "content": "const seen = new Map<number, number>();\nfor (let i = 0; i < nums.length; i++) {\n  const need = target - nums[i];\n  if (seen.has(need)) return [seen.get(need)!, i];\n  seen.set(nums[i], i);\n}"
+          },
+          "callout": {
+            "kind": "note",
+            "text": "Two Pointers needs a sorted array; the complement trick does NOT. That's the trade: O(n) time and O(n) memory, any order."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the complement we look up for value `x`:",
+          "codeTemplate": "const need = target - ___;",
+          "blanks": [{ "answer": "x", "accept": ["x", "nums[i]"] }],
+          "explanation": "We need the value that, added to x, reaches the target — that's target − x."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "'Find if any two numbers in an UNSORTED array sum to a target.' Best pattern?",
+          "options": ["Hashing / Frequency Map", "Two Pointers", "Binary Search", "Dynamic Programming"],
+          "correctIndex": 0,
+          "explanation": "Unsorted + pair-sum is the classic complement-trick (hashing) signal. Two Pointers would require sorting first."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "two-sum-hash",
+      "title": "Match the Receipts",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "An expense tool has an UNSORTED list of receipt amounts. You want to find two receipts that together exactly match a reimbursement total, and report their positions.",
+      "statement": "Given an array `nums` (not sorted) and a `target`, return the indices of the two values that add up to `target`. Exactly one solution exists.",
+      "hints": [
+        "Sorting would lose the original indices — avoid it.",
+        "For each number, what single other number would complete the pair?",
+        "Store numbers you've already passed in a Map from value → index."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Unsorted array, find a pair summing to target, need original indices. Pattern?",
+          "options": ["Hashing", "Two Pointers", "Greedy", "BFS"],
+          "correctIndex": 0,
+          "explanation": "Unsorted + need indices = hashing with the complement trick."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [3, 2, 4], target = 6. What is returned?",
+          "code": {
+            "language": "typescript",
+            "content": "// i=0: need 3, seen {} -> store 3@0\n// i=1: need 4, seen {3} -> store 2@1\n// i=2: need 2, seen has 2@1 -> return [1, 2]"
+          },
+          "options": ["[0, 2]", "[1, 2]", "[0, 1]", "[2, 1]"],
+          "correctIndex": 1,
+          "explanation": "At index 2 (value 4) the complement 2 was seen at index 1, so the answer is [1, 2]."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the line that records the current value's position:",
+          "codeTemplate": "seen.set(nums[i], ___);",
+          "blanks": [{ "answer": "i", "accept": ["i"] }],
+          "explanation": "We store the value mapped to its index i so a later complement lookup can return it."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function twoSum(nums: number[], target: number): number[] {\n  const seen = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need)!, i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+        "walkthrough": "Walk once. Before storing each number, check whether its complement is already in the map; if so you've found the pair. Storing value→index as you go means every lookup is O(1), giving a single O(n) pass with no sorting.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "contains-duplicate",
+      "title": "Spot the Repeat Charge",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "A fraud check scans a stream of transaction IDs. If the same ID appears twice, it's a duplicate charge that must be flagged.",
+      "statement": "Given an array `nums`, return true if any value appears at least twice, and false if every value is distinct.",
+      "hints": [
+        "You only need to know IF you've seen a value before — not where.",
+        "A Set answers 'have I seen this?' in O(1).",
+        "Return early the moment you hit a repeat."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Which structure best fits 'have I seen this value before?'",
+          "options": ["A Set", "A sorted array", "A stack", "A queue"],
+          "correctIndex": 0,
+          "explanation": "A Set gives O(1) membership checks, exactly what duplicate detection needs."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [1, 2, 3, 1]. What does hasDuplicate return and when?",
+          "code": {
+            "language": "typescript",
+            "content": "// add 1, add 2, add 3, then see 1 again -> already in set"
+          },
+          "options": ["true, at the last element", "false", "true, at the first element", "throws"],
+          "correctIndex": 0,
+          "explanation": "The repeated 1 is the 4th element; the set already contains 1, so it returns true there."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function hasDuplicate(nums: number[]): boolean {\n  const seen = new Set<number>();\n  for (const x of nums) {\n    if (seen.has(x)) return true;\n    seen.add(x);\n  }\n  return false;\n}",
+        "walkthrough": "Track every value in a Set. If a value is already present when you reach it, there's a duplicate — return immediately. Otherwise add it and continue. One pass, O(1) checks.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "valid-anagram",
+      "title": "Same Letters, Shuffled",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "A catalog dedupe tool wants to know if two product codes are anagrams — the same characters rearranged — so it can merge them.",
+      "statement": "Given two strings `a` and `b`, return true if `b` is a rearrangement of the exact same characters in `a` (an anagram), false otherwise.",
+      "hints": [
+        "Different lengths can never be anagrams — check that first.",
+        "Count how many of each character appear in the first string.",
+        "Subtract using the second string; everything should cancel to zero."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What's the quickest disqualifier before counting characters?",
+          "options": [
+            "The strings have different lengths",
+            "The strings start with different letters",
+            "One string is empty",
+            "The strings are equal"
+          ],
+          "correctIndex": 0,
+          "explanation": "Anagrams must use the same number of characters, so unequal lengths can be rejected instantly."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the count bump for character ch:",
+          "codeTemplate": "count.set(ch, (count.get(ch) ?? 0) + ___);",
+          "blanks": [{ "answer": "1", "accept": ["1"] }],
+          "explanation": "Each occurrence increments that character's tally by 1."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Comparing character counts of two strings uses which idea?",
+          "options": ["Frequency map (hashing)", "Two pointers", "Sliding window", "Recursion"],
+          "correctIndex": 0,
+          "explanation": "Tallying occurrences of each character is a frequency-map (hashing) technique."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isAnagram(a: string, b: string): boolean {\n  if (a.length !== b.length) return false;\n  const count = new Map<string, number>();\n  for (const ch of a) count.set(ch, (count.get(ch) ?? 0) + 1);\n  for (const ch of b) {\n    const c = count.get(ch);\n    if (!c) return false;       // missing or already exhausted\n    count.set(ch, c - 1);\n  }\n  return true;\n}",
+        "walkthrough": "After the length check, tally every character in the first string. Then walk the second string decrementing each tally; if a character is missing or its count is already zero, it can't be an anagram. Equal lengths plus all tallies consumed means they match. Two passes, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "id": "stacks-queues",
+  "title": "Stacks & Queues",
+  "blurb": "Last-in-first-out and first-in-first-out, and the surprising problems they unlock.",
+  "difficulty": "beginner",
+  "patterns": ["stack", "monotonic-stack", "queue"],
+  "lessons": [
+    {
+      "id": "stacks-lifo",
+      "title": "Stacks: Last In, First Out",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A pile of plates",
+          "body": "A stack only lets you touch the top: push to add, pop to remove the most recent item. That LIFO order is exactly what you need to match nested things — the last bracket you opened is the first you must close.",
+          "visualizer": "stack"
+        },
+        {
+          "type": "concept",
+          "heading": "Matching pairs",
+          "body": "Push every opening bracket. On a closing bracket, pop and check it matches. If it doesn't match — or the stack is empty — the string is invalid. A leftover stack at the end means something was never closed.",
+          "code": {
+            "language": "typescript",
+            "content": "const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };\nconst stack: string[] = [];\nfor (const ch of s) {\n  if (ch === '(' || ch === '[' || ch === '{') stack.push(ch);\n  else if (stack.pop() !== pairs[ch]) return false;\n}\nreturn stack.length === 0;"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "In JavaScript a plain array IS a stack: push() and pop() are both O(1)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "predictOutput",
+          "prompt": "Is \"([)]\" a valid bracket string?",
+          "code": {
+            "language": "typescript",
+            "content": "// push '(' , push '[' , see ')' -> pop '[' != '(' -> invalid"
+          },
+          "options": ["true", "false", "throws", "depends"],
+          "correctIndex": 1,
+          "explanation": "The ')' tries to match the most recent open '[', which is wrong — the brackets are interleaved, so it's invalid."
+        },
+        {
+          "type": "mcq",
+          "prompt": "After processing a fully valid bracket string, the stack should be…",
+          "options": ["empty", "full", "size 1", "unchanged"],
+          "correctIndex": 0,
+          "explanation": "Every opener gets matched and popped, so a valid string leaves the stack empty."
+        }
+      ]
+    },
+    {
+      "id": "queues-and-monotonic",
+      "title": "Queues & Monotonic Stacks",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Queues: first in, first out",
+          "body": "A queue serves items in arrival order — enqueue at the back, dequeue from the front. It's the backbone of scheduling and of breadth-first search, where you process nodes in the order you discover them.",
+          "visualizer": "queue"
+        },
+        {
+          "type": "concept",
+          "heading": "The monotonic stack trick",
+          "body": "Keep a stack whose values stay sorted (say, decreasing). When a new value breaks the order, pop everything smaller — each popped item just found its 'next greater element'. Every index is pushed and popped once, so it's O(n).",
+          "code": {
+            "language": "typescript",
+            "content": "const stack: number[] = []; // indices, decreasing temps\nfor (let i = 0; i < temps.length; i++) {\n  while (stack.length && temps[stack.at(-1)!] < temps[i]) {\n    const j = stack.pop()!;\n    res[j] = i - j; // i is j's next-warmer day\n  }\n  stack.push(i);\n}"
+          },
+          "callout": {
+            "kind": "note",
+            "text": "'Next greater', 'next warmer', 'largest rectangle' — these scream monotonic stack."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "A queue removes elements from which end?",
+          "options": ["The front (oldest)", "The back (newest)", "The middle", "Either end"],
+          "correctIndex": 0,
+          "explanation": "FIFO: the first element enqueued is the first dequeued — removal happens at the front."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "'For each day, how many days until a warmer temperature?' Pattern?",
+          "options": ["Monotonic Stack", "Sliding Window", "Binary Search", "Hashing"],
+          "correctIndex": 0,
+          "explanation": "Finding the next greater element for every position is the canonical monotonic-stack use."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "valid-parentheses",
+      "title": "Balanced Config Brackets",
+      "difficulty": "easy",
+      "pattern": "stack",
+      "realWorld": "A config parser must verify that every (, [, and { is closed by the correct matching bracket in the right order — otherwise the file is malformed.",
+      "statement": "Given a string `s` of just the characters ()[]{}, return true if every bracket is closed by the same type and in the correct order.",
+      "hints": [
+        "The most recently opened bracket must be the first to close.",
+        "Push openers; on a closer, the top of the stack must be its match.",
+        "Don't forget: a non-empty stack at the end means something was left open."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Matching nested opening/closing brackets in order. Pattern?",
+          "options": ["Stack", "Queue", "Two Pointers", "Heap"],
+          "correctIndex": 0,
+          "explanation": "LIFO matching of nested pairs is the textbook stack problem."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "Is \"()[]{}\" valid?",
+          "code": {
+            "language": "typescript",
+            "content": "// each opener is immediately closed by its match"
+          },
+          "options": ["true", "false", "throws", "null"],
+          "correctIndex": 0,
+          "explanation": "Every bracket closes correctly and the stack ends empty, so it's valid."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the final check that nothing was left open:",
+          "codeTemplate": "return stack.length === ___;",
+          "blanks": [{ "answer": "0", "accept": ["0"] }],
+          "explanation": "A valid string consumes every opener, leaving an empty stack (length 0)."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isValid(s: string): boolean {\n  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };\n  const stack: string[] = [];\n  for (const ch of s) {\n    if (ch === '(' || ch === '[' || ch === '{') {\n      stack.push(ch);\n    } else if (stack.pop() !== pairs[ch]) {\n      return false;\n    }\n  }\n  return stack.length === 0;\n}",
+        "walkthrough": "Push each opening bracket. For a closing bracket, pop the top and confirm it's the matching opener; a mismatch (or popping from empty) means invalid. After the scan, the stack must be empty — anything left was never closed.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "eval-rpn",
+      "title": "Reverse Polish Calculator",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "realWorld": "A pocket calculator evaluates expressions in postfix form, where operators come after their operands — no parentheses needed.",
+      "statement": "Evaluate an arithmetic expression given as an array of tokens in Reverse Polish Notation (e.g. [\"2\",\"1\",\"+\",\"3\",\"*\"]). Operators are + - * /, with integer division truncating toward zero.",
+      "hints": [
+        "Numbers get pushed; operators consume the top two values.",
+        "Order matters for - and /: the first popped is the right operand.",
+        "After processing all tokens, the single remaining value is the answer."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "tokens = [\"2\", \"1\", \"+\", \"3\", \"*\"]. Result?",
+          "code": {
+            "language": "typescript",
+            "content": "// push 2, push 1, '+' -> 3, push 3, '*' -> 3*3 = 9"
+          },
+          "options": ["7", "9", "5", "6"],
+          "correctIndex": 1,
+          "explanation": "(2 + 1) then × 3 = 9 — postfix evaluates left to right using the stack."
+        },
+        {
+          "type": "mcq",
+          "prompt": "For '-' and '/', which popped value is the LEFT operand?",
+          "options": [
+            "The second value popped",
+            "The first value popped",
+            "Either, it doesn't matter",
+            "The bottom of the stack"
+          ],
+          "correctIndex": 0,
+          "explanation": "The top of the stack is the right operand; the value popped after it is the left operand."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function evalRPN(tokens: string[]): number {\n  const stack: number[] = [];\n  for (const t of tokens) {\n    if (t === '+' || t === '-' || t === '*' || t === '/') {\n      const b = stack.pop()!;\n      const a = stack.pop()!;\n      if (t === '+') stack.push(a + b);\n      else if (t === '-') stack.push(a - b);\n      else if (t === '*') stack.push(a * b);\n      else stack.push(Math.trunc(a / b));\n    } else {\n      stack.push(Number(t));\n    }\n  }\n  return stack.pop()!;\n}",
+        "walkthrough": "Push operands as you meet them. An operator pops the top two values (the top is the right operand), applies the operation, and pushes the result back. Postfix needs no parentheses because the stack encodes the grouping. One pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "daily-temperatures",
+      "title": "Days Until It's Warmer",
+      "difficulty": "medium",
+      "pattern": "monotonic-stack",
+      "realWorld": "Given a week of temperatures, tell each day how many days you must wait for a warmer one — handy for a weather widget.",
+      "statement": "Given an array `temps`, return an array `res` where `res[i]` is the number of days until a warmer temperature, or 0 if none comes later.",
+      "hints": [
+        "Brute force checks every later day — O(n²). Can a stack do better?",
+        "Keep a stack of indices whose answer is still unknown, with decreasing temps.",
+        "When today is warmer than the stack's top, you've found that day's answer."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "'For each element, distance to the next greater element.' Pattern?",
+          "options": ["Monotonic Stack", "Sliding Window", "Two Pointers", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Next-greater-element-for-all is solved in O(n) with a monotonic stack."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "temps = [73, 74, 75, 71, 69, 72, 76, 73]. What is res?",
+          "code": {
+            "language": "typescript",
+            "content": "// next warmer day distances per index"
+          },
+          "options": [
+            "[1, 1, 4, 2, 1, 1, 0, 0]",
+            "[1, 1, 1, 1, 1, 1, 0, 0]",
+            "[0, 1, 4, 2, 1, 1, 0, 0]",
+            "[1, 1, 4, 2, 1, 1, 1, 0]"
+          ],
+          "correctIndex": 0,
+          "explanation": "e.g. index 2 (75) waits until index 6 (76) → 4 days; the last two never see a warmer day → 0."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function dailyTemperatures(temps: number[]): number[] {\n  const res = new Array(temps.length).fill(0);\n  const stack: number[] = []; // indices with decreasing temps\n  for (let i = 0; i < temps.length; i++) {\n    while (stack.length && temps[stack.at(-1)!] < temps[i]) {\n      const j = stack.pop()!;\n      res[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return res;\n}",
+        "walkthrough": "Hold indices whose warmer-day is still unknown on a stack with decreasing temperatures. When the current day is warmer than the top, that top day's answer is the index gap — pop and record it, repeating while the order is broken. Each index is pushed and popped once, so it's O(n).",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    }
+  ]
+}

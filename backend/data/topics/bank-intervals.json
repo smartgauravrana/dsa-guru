@@ -1,0 +1,91 @@
+{
+  "id": "bank-intervals",
+  "title": "Intervals — Practice",
+  "blurb": "Sort by edge, then sweep overlaps.",
+  "difficulty": "medium",
+  "patterns": ["intervals"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-merge-intervals",
+      "title": "Merge Intervals",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "A calendar collapses overlapping busy blocks into single merged appointments.",
+      "statement": "Given an array of intervals [start, end], merge all overlapping intervals and return the result.",
+      "hints": [
+        "Sort by start time first.",
+        "If the next interval starts before the last one ends, extend the last; else push a new one."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Sort by start, then sweep merging overlaps. Pattern?",
+          "options": ["Intervals", "Two Pointers", "Hashing", "DP"],
+          "correctIndex": 0,
+          "explanation": "Sort-then-sweep over [start, end] ranges is the intervals pattern."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function merge(intervals: number[][]): number[][] {\n  intervals.sort((a, b) => a[0] - b[0]);\n  const res: number[][] = [intervals[0]];\n  for (let i = 1; i < intervals.length; i++) {\n    const last = res[res.length - 1];\n    if (intervals[i][0] <= last[1]) {\n      last[1] = Math.max(last[1], intervals[i][1]);\n    } else {\n      res.push(intervals[i]);\n    }\n  }\n  return res;\n}",
+        "walkthrough": "Sort by start so overlaps are adjacent. Walk through, and whenever the current interval starts at or before the last merged interval's end, extend that end; otherwise begin a new interval. O(n log n) for the sort.",
+        "complexity": { "time": "O(n log n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-insert-interval",
+      "title": "Insert Interval",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "Drop a new booking into an already-sorted, non-overlapping schedule, merging where it collides.",
+      "statement": "Given sorted non-overlapping `intervals` and a `newInterval`, insert it and merge as needed, returning the result still sorted.",
+      "hints": [
+        "Add all intervals ending before the new one starts.",
+        "Merge everything that overlaps the new interval, then add the rest."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Two intervals [a,b] and [c,d] overlap when…",
+          "options": ["a ≤ d and c ≤ b", "a < c always", "b = c only", "they never overlap"],
+          "correctIndex": 0,
+          "explanation": "Ranges overlap exactly when each starts at or before the other ends: a ≤ d and c ≤ b."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function insert(intervals: number[][], newInterval: number[]): number[][] {\n  const res: number[][] = [];\n  let i = 0;\n  const n = intervals.length;\n  while (i < n && intervals[i][1] < newInterval[0]) res.push(intervals[i++]);\n  while (i < n && intervals[i][0] <= newInterval[1]) {\n    newInterval[0] = Math.min(newInterval[0], intervals[i][0]);\n    newInterval[1] = Math.max(newInterval[1], intervals[i][1]);\n    i++;\n  }\n  res.push(newInterval);\n  while (i < n) res.push(intervals[i++]);\n  return res;\n}",
+        "walkthrough": "Three phases over the sorted list: copy intervals that end before the new one begins, absorb every interval that overlaps the new one (expanding its bounds), then copy the remainder. Single pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-non-overlapping",
+      "title": "Non-overlapping Intervals",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "Cancel the fewest meetings so the rest never clash on a shared room.",
+      "statement": "Given intervals, return the minimum number you must remove so the remaining ones don't overlap.",
+      "hints": [
+        "Sort by END time — keep the interval that frees up earliest.",
+        "Count an interval as removed when it starts before the kept one's end."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Sort by end, greedily keep earliest-finishing. Pattern?",
+          "options": ["Intervals (greedy by end)", "Binary Search", "DP", "Backtracking"],
+          "correctIndex": 0,
+          "explanation": "Classic activity-selection: sorting by end time and keeping non-conflicting intervals is the greedy intervals approach."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function eraseOverlapIntervals(intervals: number[][]): number {\n  intervals.sort((a, b) => a[1] - b[1]);\n  let prevEnd = -Infinity;\n  let removed = 0;\n  for (const [start, end] of intervals) {\n    if (start >= prevEnd) {\n      prevEnd = end; // keep it\n    } else {\n      removed++;      // overlaps — remove it\n    }\n  }\n  return removed;\n}",
+        "walkthrough": "Sorting by end time means the earliest-finishing interval leaves the most room for the rest. Sweep through keeping any interval that starts at or after the last kept end; every other interval must be removed. O(n log n).",
+        "complexity": { "time": "O(n log n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

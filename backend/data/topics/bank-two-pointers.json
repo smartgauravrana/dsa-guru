@@ -1,0 +1,91 @@
+{
+  "id": "bank-two-pointers",
+  "title": "Two Pointers — Practice",
+  "blurb": "Converging cursors, palindromes, and triplets.",
+  "difficulty": "medium",
+  "patterns": ["two-pointers"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-valid-palindrome",
+      "title": "Valid Palindrome",
+      "difficulty": "easy",
+      "pattern": "two-pointers",
+      "realWorld": "A messaging app highlights phrases that read the same forwards and backwards, ignoring punctuation and case.",
+      "statement": "Given a string `s`, return true if it reads the same forwards and backwards after lowercasing and removing all non-alphanumeric characters.",
+      "hints": [
+        "Normalize first: lowercase and strip non-alphanumerics.",
+        "Compare characters from both ends moving inward."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Compare characters from both ends inward. Pattern?",
+          "options": ["Sliding Window", "Two Pointers", "Hashing", "Stack"],
+          "correctIndex": 1,
+          "explanation": "Converging from both ends to check symmetry is two pointers."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isPalindrome(s: string): boolean {\n  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  let l = 0;\n  let r = clean.length - 1;\n  while (l < r) {\n    if (clean[l] !== clean[r]) return false;\n    l++;\n    r--;\n  }\n  return true;\n}",
+        "walkthrough": "Strip the string to lowercase alphanumerics, then walk two pointers inward from both ends comparing characters. Any mismatch means it's not a palindrome. O(n) time, O(n) for the cleaned copy.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-3sum",
+      "title": "3Sum",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "realWorld": "From a list of signed balance adjustments, find every distinct trio that nets to zero so they can be cleared together.",
+      "statement": "Given an array `nums`, return all distinct triplets [a, b, c] with a + b + c = 0.",
+      "hints": [
+        "Sort first, then fix one number and two-pointer the rest.",
+        "Skip duplicates at every level to keep triplets distinct."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Sort, fix one element, then converge two pointers for the pair. Pattern?",
+          "options": ["Two Pointers (after sorting)", "Hashing", "Binary Search", "DFS"],
+          "correctIndex": 0,
+          "explanation": "3Sum reduces to a two-pointer pair search inside a sorted array."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function threeSum(nums: number[]): number[][] {\n  nums.sort((a, b) => a - b);\n  const res: number[][] = [];\n  for (let i = 0; i < nums.length - 2; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue; // skip dup anchor\n    let l = i + 1;\n    let r = nums.length - 1;\n    while (l < r) {\n      const sum = nums[i] + nums[l] + nums[r];\n      if (sum < 0) l++;\n      else if (sum > 0) r--;\n      else {\n        res.push([nums[i], nums[l], nums[r]]);\n        l++;\n        r--;\n        while (l < r && nums[l] === nums[l - 1]) l++;\n        while (l < r && nums[r] === nums[r + 1]) r--;\n      }\n    }\n  }\n  return res;\n}",
+        "walkthrough": "Sort the array, then fix each number and use two pointers to find pairs that complete the zero-sum, exactly like Two Sum on a sorted array. Skipping duplicate anchors and duplicate pair endpoints keeps the output distinct. Sorting is O(n log n) and the scan is O(n²).",
+        "complexity": { "time": "O(n²)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-sort-colors",
+      "title": "Sort Colors (Dutch Flag)",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "realWorld": "A gallery sorts thumbnails tagged 0/1/2 (red/white/blue) into order in a single in-place pass.",
+      "statement": "Given an array `nums` of 0s, 1s, and 2s, sort it in place in one pass without a counting array.",
+      "hints": [
+        "Keep three regions: 0s, 1s (middle), 2s.",
+        "Use low, mid, high pointers and swap based on nums[mid]."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Partition into three regions with low/mid/high pointers in one pass. Pattern?",
+          "options": ["Two Pointers (three-way partition)", "Heap", "Sliding Window", "DP"],
+          "correctIndex": 0,
+          "explanation": "The Dutch-flag partition is a three-pointer (two-pointer family) technique."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function sortColors(nums: number[]): number[] {\n  let low = 0;\n  let mid = 0;\n  let high = nums.length - 1;\n  while (mid <= high) {\n    if (nums[mid] === 0) {\n      [nums[low], nums[mid]] = [nums[mid], nums[low]];\n      low++;\n      mid++;\n    } else if (nums[mid] === 1) {\n      mid++;\n    } else {\n      [nums[mid], nums[high]] = [nums[high], nums[mid]];\n      high--;\n    }\n  }\n  return nums;\n}",
+        "walkthrough": "Maintain three zones: everything before low is 0, between low and mid is 1, after high is 2. Inspect nums[mid]: a 0 swaps to the low region, a 2 swaps to the high region (don't advance mid — re-check the swapped value), a 1 just advances. One in-place pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

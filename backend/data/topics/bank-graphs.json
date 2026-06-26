@@ -1,0 +1,96 @@
+{
+  "id": "bank-graphs",
+  "title": "Graphs — Practice",
+  "blurb": "Clone, schedule, and measure connected regions.",
+  "difficulty": "medium",
+  "patterns": ["graph", "dfs", "bfs"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-max-area-island",
+      "title": "Max Area of Island",
+      "difficulty": "medium",
+      "pattern": "graph",
+      "realWorld": "On a terrain grid, report the size of the largest contiguous landmass.",
+      "statement": "Given a grid of 0s and 1s, return the area (cell count) of the largest island connected 4-directionally.",
+      "hints": [
+        "Flood each unvisited island, counting cells.",
+        "Sink visited land to 0 so it isn't recounted."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Measure the size of each connected region in a grid. Pattern?",
+          "options": ["Graph flood fill (DFS)", "Binary Search", "Sliding Window", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Summing cells while flooding a connected region is a DFS graph traversal."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxAreaOfIsland(grid: number[][]): number {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let best = 0;\n  function area(r: number, c: number): number {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== 1) return 0;\n    grid[r][c] = 0;\n    return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1);\n  }\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) best = Math.max(best, area(r, c));\n    }\n  }\n  return best;\n}",
+        "walkthrough": "From each unvisited land cell, DFS-flood the whole island, returning 1 plus the areas of its four neighbours and sinking cells to 0 as you go. Track the largest area found. O(rows × cols).",
+        "complexity": { "time": "O(rows·cols)", "space": "O(rows·cols)" }
+      }
+    },
+    {
+      "id": "bank-clone-graph",
+      "title": "Clone Graph",
+      "difficulty": "medium",
+      "pattern": "graph",
+      "realWorld": "Deep-copy a social network's friend graph for offline analysis without sharing references.",
+      "statement": "Given a reference to a node in a connected undirected graph, return a deep copy of the entire graph.",
+      "hints": [
+        "Map each original node to its clone to avoid copying a node twice.",
+        "DFS: create the clone, then clone each neighbour."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What prevents infinite recursion when cloning a cyclic graph?",
+          "options": [
+            "A map from original node → its clone",
+            "Sorting the nodes first",
+            "A second array copy",
+            "Limiting depth to 100"
+          ],
+          "correctIndex": 0,
+          "explanation": "Caching each node's clone means revisiting a node returns the existing copy instead of recursing forever."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type GNode = { val: number; neighbors: GNode[] };\n\nfunction cloneGraph(node: GNode | null): GNode | null {\n  if (!node) return null;\n  const clones = new Map<GNode, GNode>();\n  function dfs(n: GNode): GNode {\n    const existing = clones.get(n);\n    if (existing) return existing;\n    const copy: GNode = { val: n.val, neighbors: [] };\n    clones.set(n, copy);\n    for (const nb of n.neighbors) copy.neighbors.push(dfs(nb));\n    return copy;\n  }\n  return dfs(node);\n}",
+        "walkthrough": "DFS the graph, creating each clone before recursing into its neighbours and recording it in a map. The map both prevents re-cloning and breaks cycles, since a revisited node returns its existing copy. O(V + E).",
+        "complexity": { "time": "O(V + E)", "space": "O(V)" }
+      }
+    },
+    {
+      "id": "bank-course-schedule",
+      "title": "Course Schedule",
+      "difficulty": "medium",
+      "pattern": "graph",
+      "realWorld": "Given task prerequisites, decide whether all tasks can be completed — i.e. there's no circular dependency.",
+      "statement": "Given `numCourses` and prerequisite pairs [a, b] (a needs b first), return true if you can finish all courses (the dependency graph is acyclic).",
+      "hints": [
+        "Build an adjacency list, then look for a cycle.",
+        "DFS with three states: unvisited, in-progress, done. Re-entering in-progress means a cycle."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Detect a cycle in a directed dependency graph. Pattern?",
+          "options": ["Graph cycle detection (DFS)", "BFS shortest path", "Two Pointers", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "Finishing all courses is possible iff the prerequisite graph has no cycle — DFS coloring detects it."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canFinish(numCourses: number, prerequisites: number[][]): boolean {\n  const adj: number[][] = Array.from({ length: numCourses }, () => []);\n  for (const [a, b] of prerequisites) adj[a].push(b);\n  const state = new Array(numCourses).fill(0); // 0=unseen, 1=visiting, 2=done\n  function dfs(c: number): boolean {\n    if (state[c] === 1) return false; // back-edge → cycle\n    if (state[c] === 2) return true;\n    state[c] = 1;\n    for (const pre of adj[c]) if (!dfs(pre)) return false;\n    state[c] = 2;\n    return true;\n  }\n  for (let c = 0; c < numCourses; c++) if (!dfs(c)) return false;\n  return true;\n}",
+        "walkthrough": "Model courses as a directed graph and look for a cycle. DFS marks a node 'visiting' on entry and 'done' on exit; reaching a node still in the 'visiting' state means a back-edge, i.e. a circular dependency. No cycle anywhere means everything is completable. O(V + E).",
+        "complexity": { "time": "O(V + E)", "space": "O(V + E)" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+// Static JSON imports — bundled into the worker at build time. Cloudflare
+// Workers have no filesystem, so we import the data rather than reading it.
+import curriculum from '../../data/curriculum.json';
+import bank from '../../data/bank.json';
+import patterns from '../../data/patterns.json';
+import arraysTwoPointers from '../../data/topics/arrays-two-pointers.json';
+import hashingFrequency from '../../data/topics/hashing-frequency.json';
+import slidingWindow from '../../data/topics/sliding-window.json';
+import stacksQueues from '../../data/topics/stacks-queues.json';
+import linkedLists from '../../data/topics/linked-lists.json';
+import binaryTrees from '../../data/topics/binary-trees.json';
+import graphsBfs from '../../data/topics/graphs-bfs.json';
+import dynamicProgramming from '../../data/topics/dynamic-programming.json';
+// Problem-bank collections (Topic-shaped: no lessons, many problems).
+import bankTwoPointers from '../../data/topics/bank-two-pointers.json';
+import bankHashing from '../../data/topics/bank-hashing.json';
+import bankSlidingWindow from '../../data/topics/bank-sliding-window.json';
+import bankBinarySearch from '../../data/topics/bank-binary-search.json';
+import bankLinkedList from '../../data/topics/bank-linked-list.json';
+import bankTrees from '../../data/topics/bank-trees.json';
+import bankGraphs from '../../data/topics/bank-graphs.json';
+import bankDp from '../../data/topics/bank-dp.json';
+import bankGreedy from '../../data/topics/bank-greedy.json';
+import bankIntervals from '../../data/topics/bank-intervals.json';
+import bankHeap from '../../data/topics/bank-heap.json';
+
+// Topic content keyed by id (roadmap topics + bank collections, both Topic-shaped).
+const topics: Record<string, unknown> = {
+  'arrays-two-pointers': arraysTwoPointers,
+  'hashing-frequency': hashingFrequency,
+  'sliding-window': slidingWindow,
+  'stacks-queues': stacksQueues,
+  'linked-lists': linkedLists,
+  'binary-trees': binaryTrees,
+  'graphs-bfs': graphsBfs,
+  'dynamic-programming': dynamicProgramming,
+  'bank-two-pointers': bankTwoPointers,
+  'bank-hashing': bankHashing,
+  'bank-sliding-window': bankSlidingWindow,
+  'bank-binary-search': bankBinarySearch,
+  'bank-linked-list': bankLinkedList,
+  'bank-trees': bankTrees,
+  'bank-graphs': bankGraphs,
+  'bank-dp': bankDp,
+  'bank-greedy': bankGreedy,
+  'bank-intervals': bankIntervals,
+  'bank-heap': bankHeap,
+};
+
+export function getCurriculum(): unknown {
+  return curriculum;
+}
+
+export function getBank(): unknown {
+  return bank;
+}
+
+export function getPatterns(): unknown {
+  return patterns;
+}
+
+export function getTopic(id: string): unknown | null {
+  return topics[id] ?? null;
+}

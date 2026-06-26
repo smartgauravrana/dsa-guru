@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "blurb": "Start from zero. Build rock-solid intuition for how data is laid out in memory and the core moves you'll reuse everywhere.",
+      "order": 1,
+      "topics": [
+        {
+          "id": "arrays-two-pointers",
+          "title": "Arrays & Two Pointers",
+          "blurb": "The most reused trick in interviews: walk an array with two cursors to turn O(n²) brute force into O(n).",
+          "difficulty": "beginner",
+          "order": 1,
+          "patterns": ["two-pointers"],
+          "lessonCount": 3,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "hashing-frequency",
+          "title": "Hashing & Frequency Maps",
+          "blurb": "Trade memory for speed. Look things up in O(1) and count what you've seen.",
+          "difficulty": "beginner",
+          "order": 2,
+          "patterns": ["hashing"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "sliding-window",
+          "title": "Sliding Window",
+          "blurb": "Grow and shrink a window over a sequence to answer subarray questions in one pass.",
+          "difficulty": "intermediate",
+          "order": 3,
+          "patterns": ["sliding-window"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "linear-structures",
+      "title": "Linear Structures",
+      "blurb": "Stacks, queues, and linked lists — the building blocks behind undo, scheduling, and traversal.",
+      "order": 2,
+      "topics": [
+        {
+          "id": "stacks-queues",
+          "title": "Stacks & Queues",
+          "blurb": "Last-in-first-out and first-in-first-out, and the surprising problems they unlock.",
+          "difficulty": "beginner",
+          "order": 1,
+          "patterns": ["stack", "monotonic-stack"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "linked-lists",
+          "title": "Linked Lists",
+          "blurb": "Pointers all the way down: reverse, detect cycles, and merge.",
+          "difficulty": "intermediate",
+          "order": 2,
+          "patterns": ["fast-slow-pointers"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "trees-graphs",
+      "title": "Trees & Graphs",
+      "blurb": "Branching structures and the traversals (DFS/BFS) that power almost every advanced problem.",
+      "order": 3,
+      "topics": [
+        {
+          "id": "binary-trees",
+          "title": "Binary Trees & DFS",
+          "blurb": "Recursion's natural home. Traverse, search, and aggregate.",
+          "difficulty": "intermediate",
+          "order": 1,
+          "patterns": ["dfs", "recursion"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "graphs-bfs",
+          "title": "Graphs & BFS",
+          "blurb": "Shortest paths and level-order exploration across a network.",
+          "difficulty": "advanced",
+          "order": 2,
+          "patterns": ["bfs", "graph"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Advanced Algorithms",
+      "blurb": "Dynamic programming, greedy, and the patterns that separate strong candidates from the rest.",
+      "order": 4,
+      "topics": [
+        {
+          "id": "dynamic-programming",
+          "title": "Dynamic Programming",
+          "blurb": "Break a hard problem into overlapping subproblems and remember the answers.",
+          "difficulty": "advanced",
+          "order": 1,
+          "patterns": ["dp", "memoization"],
+          "lessonCount": 2,
+          "problemCount": 3,
+          "available": true
+        }
+      ]
+    }
+  ]
+}

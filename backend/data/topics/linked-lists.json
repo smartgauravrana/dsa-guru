@@ -1,0 +1,229 @@
+{
+  "id": "linked-lists",
+  "title": "Linked Lists",
+  "blurb": "Pointers all the way down: reverse, detect cycles, and merge.",
+  "difficulty": "intermediate",
+  "patterns": ["linked-list", "fast-slow-pointers"],
+  "lessons": [
+    {
+      "id": "nodes-and-pointers",
+      "title": "Nodes & Pointers",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A chain of boxes",
+          "body": "Each node holds a value and a pointer to the NEXT node. There's no index — to reach the 5th node you must hop through the first four. That's the trade vs an array: O(n) access, but O(1) insert/remove once you're holding the right node.",
+          "visualizer": "linked-list"
+        },
+        {
+          "type": "concept",
+          "heading": "Walking the list",
+          "body": "Traversal is a simple loop: start at head, do something, then move to node.next until you fall off the end (null).",
+          "code": {
+            "language": "typescript",
+            "content": "type ListNode = { val: number; next: ListNode | null };\n\nlet cur: ListNode | null = head;\nwhile (cur) {\n  visit(cur.val);\n  cur = cur.next;\n}"
+          },
+          "callout": {
+            "kind": "warning",
+            "text": "Losing the next pointer before you save it is the #1 linked-list bug. When re-wiring, stash node.next in a temp first."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What is the cost of reaching the k-th node of a singly linked list?",
+          "options": ["O(k)", "O(1)", "O(log k)", "O(n²)"],
+          "correctIndex": 0,
+          "explanation": "Without indices you must hop node by node, so reaching position k costs O(k)."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the step that advances to the next node:",
+          "codeTemplate": "cur = cur.___;",
+          "blanks": [{ "answer": "next", "accept": ["next"] }],
+          "explanation": "Each node points to its successor via the next field."
+        }
+      ]
+    },
+    {
+      "id": "reverse-and-fast-slow",
+      "title": "Reversing & Two Speeds",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Reverse by flipping pointers",
+          "body": "To reverse a list, walk it once and point each node back at the one before it. Keep three references: prev, cur, and a saved next so you don't lose the rest of the list.",
+          "code": {
+            "language": "typescript",
+            "content": "let prev: ListNode | null = null;\nlet cur = head;\nwhile (cur) {\n  const next = cur.next; // save first!\n  cur.next = prev;       // flip\n  prev = cur;\n  cur = next;\n}\nreturn prev; // new head"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Fast & slow pointers",
+          "body": "Move one pointer one step and another two steps. If there's a cycle, the fast one laps the slow one and they meet. If there's no cycle, fast reaches the end — and when it does, slow sits exactly at the middle.",
+          "callout": {
+            "kind": "note",
+            "text": "One traversal, O(1) extra memory: fast/slow solves cycle detection AND find-the-middle without storing nodes."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Detect whether a linked list loops back on itself.' Pattern?",
+          "options": ["Fast & Slow Pointers", "Hashing", "Two Pointers (converging)", "Stack"],
+          "correctIndex": 0,
+          "explanation": "Floyd's fast/slow pointers detect a cycle in O(1) space (a hash set also works but uses O(n) memory)."
+        },
+        {
+          "type": "mcq",
+          "prompt": "When reversing, why save `cur.next` before reassigning it?",
+          "options": [
+            "Otherwise you lose the rest of the list",
+            "To make it run faster",
+            "To avoid using a loop",
+            "It isn't necessary"
+          ],
+          "correctIndex": 0,
+          "explanation": "Overwriting cur.next first would orphan every node after cur, so you stash it in a temp."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "reverse-linked-list",
+      "title": "Flip the Playlist",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "realWorld": "A music app stores a playlist as a linked list. The user taps 'reverse order', so you must flip the direction of every link.",
+      "statement": "Given the head of a singly linked list, reverse it and return the new head.",
+      "hints": [
+        "Track the node before the current one (prev).",
+        "Before flipping a pointer, save where it currently points.",
+        "When you fall off the end, prev is the new head."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Re-wiring every next pointer to point backward. Pattern?",
+          "options": ["Linked List manipulation", "Fast & Slow Pointers", "Sliding Window", "DFS"],
+          "correctIndex": 0,
+          "explanation": "Reversing is pure pointer manipulation — the prev/cur/next dance."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the pointer flip:",
+          "codeTemplate": "cur.next = ___;",
+          "blanks": [{ "answer": "prev", "accept": ["prev"] }],
+          "explanation": "Each node is re-pointed at the node that came before it."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "Reversing 1 → 2 → 3 returns a list starting at which value?",
+          "code": {
+            "language": "typescript",
+            "content": "// 1->2->3 becomes 3->2->1"
+          },
+          "options": ["1", "2", "3", "null"],
+          "correctIndex": 2,
+          "explanation": "The old tail (3) becomes the new head."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction reverseList(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null;\n  let cur = head;\n  while (cur) {\n    const next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n  }\n  return prev;\n}",
+        "walkthrough": "Carry prev (the reversed portion) and cur (the rest). Each step saves cur.next, flips cur to point at prev, then shifts both forward. When cur becomes null, prev holds the fully reversed list's head. One pass, O(1) extra space.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "linked-list-cycle",
+      "title": "Detect the Loop",
+      "difficulty": "easy",
+      "pattern": "fast-slow-pointers",
+      "realWorld": "A task-dependency chain should never loop back on itself. Detect whether following 'next' forever cycles instead of ending.",
+      "statement": "Given the head of a linked list, return true if the list contains a cycle (some node's next eventually revisits an earlier node), otherwise false.",
+      "hints": [
+        "A hash set of visited nodes works but uses O(n) memory.",
+        "Can two pointers at different speeds meet inside a loop?",
+        "If fast reaches null, there's no cycle."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "In Floyd's algorithm, how fast does each pointer move?",
+          "options": [
+            "Slow by 1, fast by 2",
+            "Both by 1",
+            "Slow by 2, fast by 1",
+            "Both by 2"
+          ],
+          "correctIndex": 0,
+          "explanation": "The fast pointer advances two nodes per step and the slow one node, so fast catches slow inside any cycle."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "O(1)-space cycle detection in a linked list. Pattern?",
+          "options": ["Fast & Slow Pointers", "Hashing", "Recursion", "Monotonic Stack"],
+          "correctIndex": 0,
+          "explanation": "Fast/slow (tortoise and hare) detects a cycle without extra memory."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction hasCycle(head: ListNode | null): boolean {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}",
+        "walkthrough": "Advance slow by one and fast by two. If a cycle exists, fast eventually laps slow and they land on the same node — return true. If fast runs off the end (null), the list is acyclic. Constant extra space.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "middle-of-list",
+      "title": "Find the Midpoint",
+      "difficulty": "easy",
+      "pattern": "fast-slow-pointers",
+      "realWorld": "To split a feed into two halves for paging, you need its middle node — without first counting the whole thing.",
+      "statement": "Given the head of a singly linked list, return the middle node. If there are two middles, return the second one.",
+      "hints": [
+        "Counting length then walking halfway is two passes.",
+        "When a fast pointer (2x) reaches the end, where is the slow pointer (1x)?",
+        "Start both at head."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "List 1 → 2 → 3 → 4 → 5. Which node is returned?",
+          "code": {
+            "language": "typescript",
+            "content": "// fast: 1->3->5(end). slow: 1->2->3"
+          },
+          "options": ["2", "3", "4", "5"],
+          "correctIndex": 1,
+          "explanation": "When fast reaches the end, slow sits at the middle node, 3."
+        },
+        {
+          "type": "mcq",
+          "prompt": "With an EVEN number of nodes, this returns…",
+          "options": [
+            "The second of the two middle nodes",
+            "The first of the two middle nodes",
+            "The head",
+            "The tail"
+          ],
+          "correctIndex": 0,
+          "explanation": "With the standard fast/slow loop on an even list, slow lands on the second middle node."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type ListNode = { val: number; next: ListNode | null };\n\nfunction middleNode(head: ListNode | null): ListNode | null {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next;\n    fast = fast.next.next;\n  }\n  return slow;\n}",
+        "walkthrough": "Move fast twice as quickly as slow. By the time fast falls off the end, slow has covered exactly half the distance and sits on the middle node. A single pass with no length counting.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

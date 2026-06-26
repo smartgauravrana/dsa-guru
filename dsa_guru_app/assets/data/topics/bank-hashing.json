@@ -1,0 +1,91 @@
+{
+  "id": "bank-hashing",
+  "title": "Hashing — Practice",
+  "blurb": "Frequency maps, grouping, and O(1) lookups.",
+  "difficulty": "medium",
+  "patterns": ["hashing"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-group-anagrams",
+      "title": "Group Anagrams",
+      "difficulty": "medium",
+      "pattern": "hashing",
+      "realWorld": "A dictionary app clusters words that are anagrams of each other so they share one entry.",
+      "statement": "Given an array of strings, group the anagrams together. Return the groups in any order.",
+      "hints": [
+        "Anagrams share the same sorted letters — use that as a key.",
+        "Map each key to the list of words that produce it."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Bucket strings by a canonical key (their sorted letters). Pattern?",
+          "options": ["Hashing", "Two Pointers", "Sliding Window", "Backtracking"],
+          "correctIndex": 0,
+          "explanation": "Grouping by a computed key is a hash-map technique."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function groupAnagrams(strs: string[]): string[][] {\n  const groups = new Map<string, string[]>();\n  for (const s of strs) {\n    const key = [...s].sort().join('');\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key)!.push(s);\n  }\n  return [...groups.values()];\n}",
+        "walkthrough": "Two words are anagrams exactly when their sorted characters match, so the sorted string is a perfect group key. Bucket every word under its key in a Map, then return the buckets. O(n·k log k) for n words of length k.",
+        "complexity": { "time": "O(n·k log k)", "space": "O(n·k)" }
+      }
+    },
+    {
+      "id": "bank-top-k-frequent",
+      "title": "Top K Frequent Elements",
+      "difficulty": "medium",
+      "pattern": "hashing",
+      "realWorld": "A trends panel shows the k most-used hashtags from a stream of posts.",
+      "statement": "Given an array `nums` and integer `k`, return the `k` most frequent elements.",
+      "hints": [
+        "Count occurrences with a Map.",
+        "Bucket by frequency (index = count) to avoid a full sort."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Count with a map, then bucket by frequency. Core pattern?",
+          "options": ["Hashing / Frequency Map", "Binary Search", "Two Pointers", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Tallying counts in a map is the frequency-map (hashing) pattern; bucket sort then reads them out."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function topKFrequent(nums: number[], k: number): number[] {\n  const count = new Map<number, number>();\n  for (const n of nums) count.set(n, (count.get(n) ?? 0) + 1);\n  const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [n, c] of count) buckets[c].push(n);\n  const res: number[] = [];\n  for (let c = buckets.length - 1; c >= 0 && res.length < k; c--) {\n    for (const n of buckets[c]) {\n      res.push(n);\n      if (res.length === k) break;\n    }\n  }\n  return res;\n}",
+        "walkthrough": "Count each value, then place values into buckets indexed by their frequency. Reading buckets from highest frequency down yields the top k without sorting, so it's O(n) overall.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-longest-consecutive",
+      "title": "Longest Consecutive Sequence",
+      "difficulty": "medium",
+      "pattern": "hashing",
+      "realWorld": "From a set of unlocked level numbers, find the longest unbroken run a player has completed.",
+      "statement": "Given an unsorted array `nums`, return the length of the longest run of consecutive integers. Aim for O(n).",
+      "hints": [
+        "Put everything in a Set for O(1) membership.",
+        "Only start counting a run from a number whose predecessor is absent."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "O(n) consecutive-run length without sorting. Enabling pattern?",
+          "options": ["Hashing (Set membership)", "Sorting", "Binary Search", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "A hash Set gives O(1) 'is n-1 present?' checks, which is what makes the linear scan possible."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function longestConsecutive(nums: number[]): number {\n  const set = new Set(nums);\n  let best = 0;\n  for (const n of set) {\n    if (!set.has(n - 1)) { // only start at a run's beginning\n      let len = 1;\n      while (set.has(n + len)) len++;\n      best = Math.max(best, len);\n    }\n  }\n  return best;\n}",
+        "walkthrough": "Load all values into a Set. A number begins a run only if n−1 is absent; from each such start, extend forward while the next integer exists. Because each number is only walked as part of one run, the total work is O(n).",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    }
+  ]
+}

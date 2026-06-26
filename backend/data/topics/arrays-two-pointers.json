@@ -1,0 +1,253 @@
+{
+  "id": "arrays-two-pointers",
+  "title": "Arrays & Two Pointers",
+  "blurb": "The most reused trick in interviews: walk an array with two cursors to turn O(n²) brute force into O(n).",
+  "difficulty": "beginner",
+  "patterns": ["two-pointers"],
+  "lessons": [
+    {
+      "id": "what-is-an-array",
+      "title": "What is an Array?",
+      "estMinutes": 4,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A row of labelled boxes",
+          "body": "An array is a contiguous block of memory split into equal-sized slots. Each slot holds one value, and each has a number — its index — starting at 0. Because the boxes sit side by side, the computer can jump straight to any slot by doing simple arithmetic.",
+          "visualizer": "array-index"
+        },
+        {
+          "type": "concept",
+          "heading": "Indexing is instant",
+          "body": "Reading arr[3] doesn't walk the array — it computes start + 3 × slotSize and reads that address directly. That's why array access is O(1): constant time, no matter how big the array is.",
+          "code": {
+            "language": "typescript",
+            "content": "const bills = [12, 7, 25, 9, 30];\n\nbills[0]; // 12  — first slot\nbills[3]; // 9   — jump straight here, O(1)\nbills.length; // 5"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "Index out of range? In JavaScript bills[99] returns undefined instead of crashing — a common source of silent bugs."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The cost lives in the middle",
+          "body": "Adding or removing at the END is cheap. But inserting or deleting at the FRONT or MIDDLE forces every later element to shift over by one slot — that's O(n) work. Keep this in mind: it's why two-pointer tricks prefer to move cursors rather than mutate the array.",
+          "callout": {
+            "kind": "warning",
+            "text": "arr.unshift(x) and arr.splice(0, 1) look harmless but are O(n). In a loop they quietly become O(n²)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What is the time complexity of reading arr[k] for a valid index k?",
+          "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+          "correctIndex": 0,
+          "explanation": "Arrays compute the memory address directly from the index, so access is constant time."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "What does this print?",
+          "code": {
+            "language": "typescript",
+            "content": "const a = [10, 20, 30];\nconsole.log(a[1] + a[a.length - 1]);"
+          },
+          "options": ["40", "50", "30", "undefined"],
+          "correctIndex": 1,
+          "explanation": "a[1] is 20 and a[a.length - 1] = a[2] is 30, so 20 + 30 = 50."
+        }
+      ]
+    },
+    {
+      "id": "two-pointer-technique",
+      "title": "The Two-Pointer Technique",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Two cursors instead of two loops",
+          "body": "The brute-force way to find a pair is a nested loop: check every i against every j. That's O(n²). The two-pointer technique places one cursor at each end of a SORTED array and moves them toward each other, making one smart decision per step — O(n) total.",
+          "visualizer": "two-pointer"
+        },
+        {
+          "type": "concept",
+          "heading": "The decision rule",
+          "body": "Compare the sum of the two ends to your target. Too small? The only way to grow it is to move the LEFT pointer right (toward bigger values). Too big? Move the RIGHT pointer left (toward smaller values). Each move permanently discards a row/column of the brute-force grid.",
+          "code": {
+            "language": "typescript",
+            "content": "function hasPair(sorted: number[], target: number): boolean {\n  let left = 0;\n  let right = sorted.length - 1;\n  while (left < right) {\n    const sum = sorted[left] + sorted[right];\n    if (sum === target) return true;\n    if (sum < target) left++;   // need a bigger sum\n    else right--;               // need a smaller sum\n  }\n  return false;\n}"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "Why does moving one pointer never skip the answer? Because the array is sorted, anything we discard is provably too big or too small to be part of the pair."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "It only works on sorted data",
+          "body": "The whole rule depends on order: 'move left to get bigger' is only true if values increase to the right. If the input isn't sorted, you either sort it first (O(n log n)) or reach for a hash map instead.",
+          "callout": {
+            "kind": "note",
+            "text": "Sorting first costs O(n log n), which can dominate. If you only need to find ONE pair and order doesn't matter, a hash map gives O(n) without sorting."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "In a converging two-pointer scan, the current sum is LESS than the target. Which move is correct?",
+          "options": [
+            "Move the left pointer right",
+            "Move the right pointer left",
+            "Move both inward",
+            "Restart from the beginning"
+          ],
+          "correctIndex": 0,
+          "explanation": "To increase the sum you must include a larger value, which lies to the right — so advance the left pointer."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the decision branch that shrinks the sum:",
+          "codeTemplate": "if (sum > target) ___;",
+          "blanks": [{ "answer": "right--", "accept": ["right--", "right -= 1", "right = right - 1"] }],
+          "explanation": "When the sum is too big, move the right pointer left to pick a smaller value."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "An interviewer asks: 'Given a SORTED array, find two numbers that add up to a target.' Which pattern fits best?",
+          "options": ["Two Pointers", "Sliding Window", "Breadth-First Search", "Dynamic Programming"],
+          "correctIndex": 0,
+          "explanation": "Sorted input + find-a-pair is the canonical Two Pointers signal."
+        }
+      ]
+    },
+    {
+      "id": "spotting-two-pointers",
+      "title": "Spotting the Pattern",
+      "estMinutes": 3,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Train your pattern radar",
+          "body": "Interview success is less about memorizing solutions and more about recognizing which tool fits. Two Pointers lights up when you see: a sorted array, a question about a pair or triplet, a 'both ends' comparison (like checking a palindrome), or a brute force that re-compares the same elements.",
+          "callout": {
+            "kind": "info",
+            "text": "Keep a mental checklist. Over time, 'sorted + find a pair' should fire instantly as 'Two Pointers'."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Two flavours",
+          "body": "Converging pointers start at opposite ends and move inward (pair sums, palindromes, container problems). Fast/slow pointers move in the same direction at different speeds (removing duplicates in place, cycle detection). Same idea, different choreography.",
+          "code": {
+            "language": "typescript",
+            "content": "// Converging: ends move inward\nlet left = 0, right = n - 1;\n\n// Fast/slow: same direction, different speed\nlet slow = 0;\nfor (let fast = 0; fast < n; fast++) { /* ... */ }"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Check whether a string reads the same forwards and backwards.' Which pattern?",
+          "options": ["Two Pointers (converging)", "Hashing", "Dynamic Programming", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "Comparing characters from both ends inward is a classic converging two-pointer move."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "two-sum-sorted",
+      "title": "Split the Bill",
+      "difficulty": "easy",
+      "pattern": "two-pointers",
+      "realWorld": "Your group's expense app has a SORTED list of individual payments. Two friends want to know if any two of their payments exactly cover a shared $... charge so they can settle up without change.",
+      "statement": "Given a sorted array of numbers `payments` and a `target`, return the 1-based indices of the two payments that add up to `target`, or an empty array if none exist.",
+      "hints": [
+        "The array is already sorted — what does that let you avoid?",
+        "Put one cursor at the cheapest payment and one at the most expensive.",
+        "If their sum is too small, you need a bigger value; if too big, a smaller one."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Sorted input, find a pair summing to a target. Pick the pattern.",
+          "options": ["Two Pointers", "Sliding Window", "Greedy", "Backtracking"],
+          "correctIndex": 0,
+          "explanation": "Sorted + pair-with-target = Two Pointers."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "payments = [1, 3, 4, 5, 7, 11], target = 9. Which pair (values) does the converging scan return first?",
+          "code": {
+            "language": "typescript",
+            "content": "// left starts at 1, right starts at 11\n// 1 + 11 = 12 > 9  -> right--\n// 1 + 7  = 8  < 9  -> left++\n// 3 + 7  = 10 > 9  -> right--\n// 3 + 5  = 8  < 9  -> left++\n// 4 + 5  = 9  ✓"
+          },
+          "options": ["[1, 7]", "[4, 5]", "[3, 5]", "[1, 11]"],
+          "correctIndex": 1,
+          "explanation": "Following the moves, the pointers land on 4 and 5, which sum to 9."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the loop condition so the two pointers never cross:",
+          "codeTemplate": "while (left ___ right) {",
+          "blanks": [{ "answer": "<", "accept": ["<"] }],
+          "explanation": "We stop the moment the pointers meet; left < right keeps them on distinct elements."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function splitTheBill(payments: number[], target: number): number[] {\n  let left = 0;\n  let right = payments.length - 1;\n  while (left < right) {\n    const sum = payments[left] + payments[right];\n    if (sum === target) return [left + 1, right + 1]; // 1-based\n    if (sum < target) left++;\n    else right--;\n  }\n  return [];\n}",
+        "walkthrough": "Start wide. Each step compares the sum at the two ends to the target and discards exactly one candidate by moving the pointer that can only improve the sum. Because the array is sorted, no valid pair is ever skipped. The pointers meet after at most n steps.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "container-most-water",
+      "title": "Pick the Billboard",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "realWorld": "An ad agency has a row of poster slots of varying heights. A banner stretched between two slots holds water (and attention) equal to the SHORTER slot's height times the distance between them. Find the two slots that hold the most.",
+      "statement": "Given an array `heights`, pick two indices i < j to maximize area = min(heights[i], heights[j]) × (j − i). Return the maximum area.",
+      "hints": [
+        "Brute force checks every pair — O(n²). Can two pointers do better?",
+        "Start with the widest possible container: one pointer at each end.",
+        "Moving the TALLER wall inward can never help — the shorter wall caps the height. So move the shorter one."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "With pointers at both ends, which wall should you move inward and why?",
+          "options": [
+            "The shorter wall — it's the limiting factor, so it's the only one that might improve",
+            "The taller wall — to keep height high",
+            "Always the left wall",
+            "Whichever is closer to the center"
+          ],
+          "correctIndex": 0,
+          "explanation": "Area is capped by the shorter wall. Moving the taller wall in only loses width without raising the cap, so move the shorter wall hoping for a taller one."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "heights = [1, 8, 6, 2, 5, 4, 8, 3, 7]. What is the maximum area?",
+          "code": {
+            "language": "typescript",
+            "content": "// Widest pair (idx 0 & 8): min(1,7) * 8 = 8\n// Move shorter (left, height 1) inward...\n// Best found is between idx 1 (height 8) and idx 8 (height 7):\n// min(8, 7) * (8 - 1) = 7 * 7"
+          },
+          "options": ["49", "48", "56", "16"],
+          "correctIndex": 0,
+          "explanation": "min(8,7) × 7 = 49, the maximum container area."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function pickTheBillboard(heights: number[]): number {\n  let left = 0;\n  let right = heights.length - 1;\n  let best = 0;\n  while (left < right) {\n    const height = Math.min(heights[left], heights[right]);\n    best = Math.max(best, height * (right - left));\n    if (heights[left] < heights[right]) left++;\n    else right--;\n  }\n  return best;\n}",
+        "walkthrough": "Begin with the widest container and shrink width deliberately. Since the shorter wall limits area, moving it is the only move that can find a taller bottleneck. Every step throws away one column of the O(n²) comparison grid, giving a single O(n) pass.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

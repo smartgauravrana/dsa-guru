@@ -1,0 +1,228 @@
+{
+  "id": "binary-trees",
+  "title": "Binary Trees & DFS",
+  "blurb": "Recursion's natural home. Traverse, search, and aggregate.",
+  "difficulty": "intermediate",
+  "patterns": ["dfs", "recursion"],
+  "lessons": [
+    {
+      "id": "trees-and-recursion",
+      "title": "Trees & Recursion",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Branching structure",
+          "body": "A binary tree node points to up to two children: left and right. Because each subtree is itself a tree, almost every tree problem is naturally recursive — solve the children, then combine.",
+          "visualizer": "binary-tree"
+        },
+        {
+          "type": "concept",
+          "heading": "Depth-first traversal",
+          "body": "DFS goes as deep as possible before backtracking. Pre-order visits the node before its children (root, left, right); in-order (left, root, right) yields a binary search tree in sorted order; post-order (left, right, root) handles children first.",
+          "code": {
+            "language": "typescript",
+            "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction preorder(node: TreeNode | null) {\n  if (!node) return;\n  visit(node.val);     // root\n  preorder(node.left); // then left\n  preorder(node.right);// then right\n}"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "The recursion stack acts as your DFS stack — its depth is the height of the tree, O(h)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "Visiting a tree as deep as possible before backtracking is…",
+          "options": ["Depth-First Search", "Breadth-First Search", "Binary Search", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "Going deep before wide is DFS; going level by level is BFS."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "Pre-order traversal of this tree:",
+          "code": {
+            "language": "typescript",
+            "content": "//     1\n//    / \\\n//   2   3\n//  / \\\n// 4   5"
+          },
+          "options": ["1 2 4 5 3", "4 2 5 1 3", "4 5 2 3 1", "1 2 3 4 5"],
+          "correctIndex": 0,
+          "explanation": "Pre-order is root → left → right: 1, then the left subtree (2,4,5), then 3."
+        }
+      ]
+    },
+    {
+      "id": "solving-tree-problems",
+      "title": "The Recursive Template",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Base case, then combine",
+          "body": "Most tree solutions follow one shape: if the node is null, return the empty answer; otherwise recurse on left and right and combine their results. Get those two pieces right and the recursion handles the rest.",
+          "code": {
+            "language": "typescript",
+            "content": "function solve(node: TreeNode | null): number {\n  if (!node) return 0;            // base case\n  const left = solve(node.left);\n  const right = solve(node.right);\n  return combine(node.val, left, right);\n}"
+          },
+          "callout": {
+            "kind": "note",
+            "text": "When you need a global answer (like the longest path) but must still return a per-node value, keep the answer in an outer variable and update it inside the recursion."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the base case for an empty subtree's depth:",
+          "codeTemplate": "if (!node) return ___;",
+          "blanks": [{ "answer": "0", "accept": ["0"] }],
+          "explanation": "An empty subtree contributes a depth of 0."
+        },
+        {
+          "type": "mcq",
+          "prompt": "The recursion stack's maximum depth equals…",
+          "options": [
+            "The height of the tree",
+            "The number of nodes",
+            "The number of leaves",
+            "Always 1"
+          ],
+          "correctIndex": 0,
+          "explanation": "DFS recursion nests as deep as the longest root-to-leaf path — the tree's height, O(h)."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "max-depth",
+      "title": "How Tall Is the Tree?",
+      "difficulty": "easy",
+      "pattern": "dfs",
+      "realWorld": "A file system is a tree of folders. You want the deepest nesting level to warn about overly buried files.",
+      "statement": "Given the root of a binary tree, return its maximum depth — the number of nodes along the longest path from root down to a leaf.",
+      "hints": [
+        "An empty tree has depth 0.",
+        "A node's depth is 1 plus the deeper of its two subtrees.",
+        "Let recursion compute each subtree's depth."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Compute a value by recursing into both subtrees and combining. Pattern?",
+          "options": ["DFS / Recursion", "BFS", "Two Pointers", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Aggregating over children via recursion is depth-first search."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "Depth of this tree?",
+          "code": {
+            "language": "typescript",
+            "content": "//   3\n//  / \\\n// 9  20\n//   /  \\\n//  15   7"
+          },
+          "options": ["2", "3", "4", "1"],
+          "correctIndex": 1,
+          "explanation": "The longest path 3 → 20 → 15 (or 7) has 3 nodes, so depth is 3."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the combine step:",
+          "codeTemplate": "return 1 + Math.max(maxDepth(root.left), maxDepth(root.___));",
+          "blanks": [{ "answer": "right", "accept": ["right"] }],
+          "explanation": "Take the deeper of the left and right subtrees, then add the current node."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction maxDepth(root: TreeNode | null): number {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}",
+        "walkthrough": "The base case: a null node has depth 0. Otherwise the depth is 1 (this node) plus the maximum depth of its two subtrees. Recursion visits each node once, O(n), using stack space proportional to the height.",
+        "complexity": { "time": "O(n)", "space": "O(h)" }
+      }
+    },
+    {
+      "id": "invert-tree",
+      "title": "Mirror the Tree",
+      "difficulty": "easy",
+      "pattern": "recursion",
+      "realWorld": "A UI renders an org chart left-to-right; a right-to-left locale needs it mirrored — every node's children swapped.",
+      "statement": "Given the root of a binary tree, invert it (swap every node's left and right children) and return the root.",
+      "hints": [
+        "Swapping at just the root isn't enough — every node must flip.",
+        "Invert the subtrees, then swap them.",
+        "An empty node inverts to itself (null)."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "To fully mirror the tree, at each node you must…",
+          "options": [
+            "Swap its left and right children (recursively)",
+            "Swap only the root's children",
+            "Reverse the values in sorted order",
+            "Swap children of leaves only"
+          ],
+          "correctIndex": 0,
+          "explanation": "Inversion swaps children at every node, which recursion applies throughout the tree."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "Invert this tree; what is the new pre-order?",
+          "code": {
+            "language": "typescript",
+            "content": "//    1          1\n//   / \\   ->   / \\\n//  2   3      3   2"
+          },
+          "options": ["1 3 2", "1 2 3", "2 1 3", "3 2 1"],
+          "correctIndex": 0,
+          "explanation": "After swapping, the left child is 3 and the right is 2, so pre-order is 1, 3, 2."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction invertTree(root: TreeNode | null): TreeNode | null {\n  if (!root) return null;\n  const left = invertTree(root.left);\n  const right = invertTree(root.right);\n  root.left = right;\n  root.right = left;\n  return root;\n}",
+        "walkthrough": "Recurse to invert each subtree, then swap them onto the current node. The null base case stops the recursion at the leaves' children. Every node is touched once, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(h)" }
+      }
+    },
+    {
+      "id": "tree-diameter",
+      "title": "Widest Span",
+      "difficulty": "medium",
+      "pattern": "dfs",
+      "realWorld": "In a network shaped like a tree, the 'diameter' is the longest hop-path between any two machines — useful for worst-case latency.",
+      "statement": "Given the root of a binary tree, return its diameter: the length (in edges) of the longest path between any two nodes. The path may or may not pass through the root.",
+      "hints": [
+        "The longest path through a node = left depth + right depth.",
+        "You still need to RETURN a depth so parents can use it.",
+        "Keep the best diameter in an outer variable while recursing for depth."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "The longest path passing THROUGH a node equals…",
+          "options": [
+            "left subtree depth + right subtree depth",
+            "max(left depth, right depth)",
+            "the number of nodes below it",
+            "1 + left depth"
+          ],
+          "correctIndex": 0,
+          "explanation": "A path through a node goes down its left and up from its right (or vice versa), so it's the sum of the two subtree depths."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Track a global best while each call returns a local depth. Pattern?",
+          "options": ["DFS with an outer accumulator", "BFS level order", "Sliding window", "Binary search"],
+          "correctIndex": 0,
+          "explanation": "Returning depth for the parent while updating a shared best is a classic DFS post-order pattern."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction diameterOfBinaryTree(root: TreeNode | null): number {\n  let best = 0;\n  function depth(node: TreeNode | null): number {\n    if (!node) return 0;\n    const left = depth(node.left);\n    const right = depth(node.right);\n    best = Math.max(best, left + right); // path through this node\n    return 1 + Math.max(left, right);    // depth for the parent\n  }\n  depth(root);\n  return best;\n}",
+        "walkthrough": "A single DFS computes each node's depth post-order. At every node, the path that bends through it spans left depth + right depth edges — update the global best with that. The function still returns the node's own depth (1 + deeper child) so ancestors can use it. One pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(h)" }
+      }
+    }
+  ]
+}

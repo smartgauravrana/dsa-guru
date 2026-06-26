@@ -1,0 +1,68 @@
+{
+  "id": "bank-greedy",
+  "title": "Greedy — Practice",
+  "blurb": "Locally optimal moves that add up to a global optimum.",
+  "difficulty": "medium",
+  "patterns": ["greedy"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-max-subarray",
+      "title": "Maximum Subarray (Kadane)",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "From a run of daily profits and losses, find the best contiguous streak's total.",
+      "statement": "Given an array `nums`, return the largest sum of any contiguous subarray.",
+      "hints": [
+        "At each element, either extend the current run or start fresh from here.",
+        "Start fresh whenever the running sum has gone negative."
+      ],
+      "questions": [
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]. Max subarray sum?",
+          "code": {
+            "language": "typescript",
+            "content": "// [4, -1, 2, 1] sums to 6"
+          },
+          "options": ["5", "6", "7", "4"],
+          "correctIndex": 1,
+          "explanation": "The subarray [4, -1, 2, 1] sums to 6, the maximum."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxSubArray(nums: number[]): number {\n  let best = nums[0];\n  let cur = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    cur = Math.max(nums[i], cur + nums[i]);\n    best = Math.max(best, cur);\n  }\n  return best;\n}",
+        "walkthrough": "Carry the best sum ending at the current element: either extend the previous run or restart at this element (whichever is larger). Restarting happens automatically when the running sum would drag you down. Track the global best — one pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-jump-game",
+      "title": "Jump Game",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "Each platform lets you leap up to a set distance; can you reach the final platform?",
+      "statement": "Given `nums` where `nums[i]` is the max jump length from index i, return true if you can reach the last index starting from index 0.",
+      "hints": [
+        "Track the farthest index reachable so far.",
+        "If you ever stand beyond that reach, you're stuck."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Keep the farthest reach and extend it greedily. Pattern?",
+          "options": ["Greedy", "Dynamic Programming", "BFS", "Two Pointers"],
+          "correctIndex": 0,
+          "explanation": "Tracking a single running 'farthest reachable' value is the greedy solution."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canJump(nums: number[]): boolean {\n  let reach = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (i > reach) return false;     // can't even get here\n    reach = Math.max(reach, i + nums[i]);\n  }\n  return true;\n}",
+        "walkthrough": "Sweep left to right maintaining the farthest index reachable. If the current index sits beyond that reach, no jumps land here and you fail. Otherwise extend the reach; surviving to the end means the last index is reachable. O(n).",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

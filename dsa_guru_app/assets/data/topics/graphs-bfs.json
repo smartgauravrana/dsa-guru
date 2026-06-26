@@ -1,0 +1,229 @@
+{
+  "id": "graphs-bfs",
+  "title": "Graphs & BFS",
+  "blurb": "Shortest paths and level-order exploration across a network.",
+  "difficulty": "advanced",
+  "patterns": ["bfs", "graph"],
+  "lessons": [
+    {
+      "id": "graphs-and-grids",
+      "title": "Graphs & Grids",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Nodes connected by edges",
+          "body": "A graph is a set of nodes joined by edges. A 2D grid is secretly a graph too: each cell is a node connected to its up/down/left/right neighbours. Most 'count the regions' and 'shortest path' problems are graph traversals in disguise.",
+          "code": {
+            "language": "typescript",
+            "content": "// Grid neighbours of cell (r, c)\nconst dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];\nfor (const [dr, dc] of dirs) {\n  const nr = r + dr, nc = c + dc;\n  // visit (nr, nc) if in bounds\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Don't visit twice",
+          "body": "Graphs can have cycles, so every traversal needs a 'visited' marker — a Set, a boolean grid, or overwriting the cell. Forget it and you'll loop forever.",
+          "callout": {
+            "kind": "warning",
+            "text": "Mark a node visited the moment you ENQUEUE it (not when you process it), or you'll add the same node many times."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "In a grid treated as a graph, a cell's neighbours are usually…",
+          "options": [
+            "The 4 orthogonally adjacent cells",
+            "Every other cell",
+            "Only the cell to the right",
+            "The diagonal cells only"
+          ],
+          "correctIndex": 0,
+          "explanation": "Standard grid problems connect each cell to its up/down/left/right neighbours."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does graph traversal need a visited set?",
+          "options": [
+            "Graphs can have cycles, so you'd loop forever",
+            "To make it faster to sort",
+            "Because nodes have no values",
+            "It doesn't — trees and graphs are identical"
+          ],
+          "correctIndex": 0,
+          "explanation": "Unlike trees, graphs can revisit nodes; the visited marker prevents infinite loops."
+        }
+      ]
+    },
+    {
+      "id": "bfs-shortest-path",
+      "title": "BFS: Shortest Paths",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Explore level by level",
+          "body": "BFS uses a queue to visit all nodes one step away, then two steps, then three. Because it expands outward evenly, the FIRST time it reaches a node is along a shortest path (in an unweighted graph).",
+          "code": {
+            "language": "typescript",
+            "content": "const queue = [[start, 0]];\nconst seen = new Set([start]);\nwhile (queue.length) {\n  const [node, dist] = queue.shift();\n  if (node === goal) return dist;\n  for (const nb of neighbours(node)) {\n    if (!seen.has(nb)) { seen.add(nb); queue.push([nb, dist + 1]); }\n  }\n}"
+          },
+          "callout": {
+            "kind": "note",
+            "text": "DFS finds A path; BFS finds the SHORTEST path in an unweighted graph. Pick BFS whenever the question says 'fewest steps' or 'minimum time'."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Fewest moves to get from A to B in an unweighted maze.' Pattern?",
+          "options": ["BFS", "DFS", "Dynamic Programming", "Two Pointers"],
+          "correctIndex": 0,
+          "explanation": "Shortest path in an unweighted graph is exactly what BFS computes."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "BFS pulls the next node from which end of the queue?",
+          "codeTemplate": "const node = queue.___();",
+          "blanks": [{ "answer": "shift", "accept": ["shift"] }],
+          "explanation": "BFS is FIFO: shift() removes from the front, preserving level order."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "number-of-islands",
+      "title": "Count the Islands",
+      "difficulty": "medium",
+      "pattern": "graph",
+      "realWorld": "A satellite map is a grid of land ('1') and water ('0'). Count how many separate islands there are — groups of land connected horizontally or vertically.",
+      "statement": "Given a grid of '1' (land) and '0' (water), return the number of islands. An island is land cells connected up/down/left/right.",
+      "hints": [
+        "Each unvisited land cell starts a new island.",
+        "From it, flood the whole connected region so you don't count it again.",
+        "Sink visited land by setting it to '0' (or use a visited set)."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Count connected regions of land in a grid. Pattern?",
+          "options": ["Graph traversal (DFS/BFS) over a grid", "Sliding Window", "Binary Search", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Connected-components on a grid is a graph traversal."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "How many islands in this grid?",
+          "code": {
+            "language": "typescript",
+            "content": "// 1 1 0 0\n// 1 0 0 1\n// 0 0 1 1"
+          },
+          "options": ["1", "2", "3", "4"],
+          "correctIndex": 1,
+          "explanation": "Top-left land forms one island; the bottom-right block (with the single '1' on row 2) connects into a second — 2 islands."
+        },
+        {
+          "type": "mcq",
+          "prompt": "After finding a new island's first cell, you should…",
+          "options": [
+            "Flood-fill its entire connected region as visited",
+            "Increment the count and move on without marking",
+            "Clear the whole grid",
+            "Sort the grid"
+          ],
+          "correctIndex": 0,
+          "explanation": "Flooding the whole region ensures each island is counted exactly once."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function numIslands(grid: string[][]): number {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let count = 0;\n  function sink(r: number, c: number) {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== '1') return;\n    grid[r][c] = '0';\n    sink(r + 1, c); sink(r - 1, c); sink(r, c + 1); sink(r, c - 1);\n  }\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === '1') { count++; sink(r, c); }\n    }\n  }\n  return count;\n}",
+        "walkthrough": "Scan every cell. When you hit unvisited land, that's a new island — increment the count, then DFS-flood the entire connected region, sinking each land cell to '0' so it's never recounted. Each cell is visited a constant number of times, so it's O(rows × cols).",
+        "complexity": { "time": "O(rows·cols)", "space": "O(rows·cols)" }
+      }
+    },
+    {
+      "id": "flood-fill",
+      "title": "Paint Bucket",
+      "difficulty": "easy",
+      "pattern": "graph",
+      "realWorld": "The paint-bucket tool in an image editor recolors a contiguous blob of same-colored pixels starting from where you click.",
+      "statement": "Given an `image` grid, a start pixel (sr, sc), and a new `color`, recolor the starting pixel and every same-colored pixel connected to it (4-directionally), then return the image.",
+      "hints": [
+        "Remember the original color before you overwrite it.",
+        "If the new color equals the original, do nothing (avoid an infinite loop).",
+        "Spread to neighbours that still hold the original color."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why check `if (start === color) return` first?",
+          "options": [
+            "Otherwise the fill would loop forever",
+            "To sort the pixels",
+            "Because the image is empty",
+            "To count the pixels"
+          ],
+          "correctIndex": 0,
+          "explanation": "If the new color matches the original, neighbours never change, so the recursion would never stop."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Spread a change across a connected same-valued region. Pattern?",
+          "options": ["Graph flood fill (DFS/BFS)", "Binary Search", "Heap", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "Flood fill is a graph traversal over connected cells."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function floodFill(image: number[][], sr: number, sc: number, color: number): number[][] {\n  const start = image[sr][sc];\n  if (start === color) return image;\n  const rows = image.length;\n  const cols = image[0].length;\n  function fill(r: number, c: number) {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || image[r][c] !== start) return;\n    image[r][c] = color;\n    fill(r + 1, c); fill(r - 1, c); fill(r, c + 1); fill(r, c - 1);\n  }\n  fill(sr, sc);\n  return image;\n}",
+        "walkthrough": "Capture the starting color and bail early if it already equals the target (prevents an infinite loop). Then DFS from the start, recoloring any neighbour that still matches the original color. Each pixel is touched once, O(rows × cols).",
+        "complexity": { "time": "O(rows·cols)", "space": "O(rows·cols)" }
+      }
+    },
+    {
+      "id": "rotting-oranges",
+      "title": "Spreading Rot",
+      "difficulty": "medium",
+      "pattern": "bfs",
+      "realWorld": "In a crate grid, rotten fruit infects adjacent fresh fruit each minute. How long until none stays fresh — or is it impossible?",
+      "statement": "Given a grid where 0 = empty, 1 = fresh, 2 = rotten, each minute every fresh cell adjacent to a rotten one becomes rotten. Return the minutes until no fresh cell remains, or -1 if some can never rot.",
+      "hints": [
+        "All currently-rotten cells spread at the same time — that's a multi-source BFS.",
+        "Seed the queue with every rotten cell, and count the fresh ones.",
+        "Process the queue one 'minute' (level) at a time."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Simultaneous spread outward, counting minutes (levels). Pattern?",
+          "options": ["Multi-source BFS", "DFS", "Binary Search", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Spreading evenly per time-step from many sources is level-order BFS."
+        },
+        {
+          "type": "mcq",
+          "prompt": "When should the answer be -1?",
+          "options": [
+            "When some fresh fruit is unreachable by rot",
+            "When the grid is all rotten",
+            "When there are no fresh fruit",
+            "When the grid is empty"
+          ],
+          "correctIndex": 0,
+          "explanation": "If fresh cells remain after BFS finishes, they can never rot, so return -1."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function orangesRotting(grid: number[][]): number {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let queue: [number, number][] = [];\n  let fresh = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 2) queue.push([r, c]);\n      else if (grid[r][c] === 1) fresh++;\n    }\n  }\n  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n  let minutes = 0;\n  while (queue.length && fresh > 0) {\n    const next: [number, number][] = [];\n    for (const [r, c] of queue) {\n      for (const [dr, dc] of dirs) {\n        const nr = r + dr, nc = c + dc;\n        if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && grid[nr][nc] === 1) {\n          grid[nr][nc] = 2;\n          fresh--;\n          next.push([nr, nc]);\n        }\n      }\n    }\n    queue = next;\n    minutes++;\n  }\n  return fresh === 0 ? minutes : -1;\n}",
+        "walkthrough": "Seed a queue with all initially-rotten cells and count the fresh ones. Each loop iteration is one minute: every rotten cell infects its fresh neighbours, which join the next wave. Stop when no fresh cells remain (return the minute count) or the spread stalls with fresh left (return -1). O(rows × cols).",
+        "complexity": { "time": "O(rows·cols)", "space": "O(rows·cols)" }
+      }
+    }
+  ]
+}

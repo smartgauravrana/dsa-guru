@@ -1,0 +1,123 @@
+{
+  "id": "bank-trees",
+  "title": "Trees — Practice",
+  "blurb": "Compare, validate, and traverse binary trees.",
+  "difficulty": "medium",
+  "patterns": ["dfs", "bfs", "recursion"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-same-tree",
+      "title": "Same Tree",
+      "difficulty": "easy",
+      "pattern": "dfs",
+      "realWorld": "A sync check compares two copies of a folder tree to confirm they're identical.",
+      "statement": "Given the roots of two binary trees, return true if they are structurally identical with equal values.",
+      "hints": [
+        "Both empty → equal; one empty → not equal.",
+        "Otherwise values must match and both subtrees must match."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Recurse both trees in lockstep comparing nodes. Pattern?",
+          "options": ["DFS / Recursion", "BFS", "Two Pointers", "Hashing"],
+          "correctIndex": 0,
+          "explanation": "Parallel recursion over both trees is a DFS comparison."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction isSameTree(p: TreeNode | null, q: TreeNode | null): boolean {\n  if (!p && !q) return true;\n  if (!p || !q || p.val !== q.val) return false;\n  return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);\n}",
+        "walkthrough": "Two trees match if both are empty, or both exist with equal values and matching left and right subtrees. The recursion checks all of that in one pass — O(n).",
+        "complexity": { "time": "O(n)", "space": "O(h)" }
+      }
+    },
+    {
+      "id": "bank-validate-bst",
+      "title": "Validate Binary Search Tree",
+      "difficulty": "medium",
+      "pattern": "dfs",
+      "realWorld": "Verify that an index tree obeys the BST ordering rule before trusting it for lookups.",
+      "statement": "Given the root of a binary tree, return true if it is a valid BST: every node's left subtree is strictly smaller and right subtree strictly larger.",
+      "hints": [
+        "A node's validity depends on an allowed (lo, hi) range, not just its parent.",
+        "Recurse, tightening the range as you go down."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why isn't 'left child < node < right child' enough on its own?",
+          "options": [
+            "A node must also fit the range inherited from all ancestors",
+            "BSTs allow duplicates",
+            "Because trees can be cyclic",
+            "It is enough"
+          ],
+          "correctIndex": 0,
+          "explanation": "A deep node must respect bounds set by ancestors, so you pass down a shrinking (lo, hi) range."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction isValidBST(root: TreeNode | null): boolean {\n  function valid(node: TreeNode | null, lo: number, hi: number): boolean {\n    if (!node) return true;\n    if (node.val <= lo || node.val >= hi) return false;\n    return valid(node.left, lo, node.val) && valid(node.right, node.val, hi);\n  }\n  return valid(root, -Infinity, Infinity);\n}",
+        "walkthrough": "Carry an open (lo, hi) interval each node must fall within. Going left tightens the upper bound to the node's value; going right tightens the lower bound. Any violation fails. One DFS pass, O(n).",
+        "complexity": { "time": "O(n)", "space": "O(h)" }
+      }
+    },
+    {
+      "id": "bank-level-order",
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "medium",
+      "pattern": "bfs",
+      "realWorld": "Render an org chart one management layer at a time.",
+      "statement": "Given the root of a binary tree, return its node values grouped by level (top to bottom, left to right).",
+      "hints": [
+        "Process the tree with a queue, one level at a time.",
+        "For each level, collect values and enqueue the next level's children."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Group tree nodes by depth, level by level. Pattern?",
+          "options": ["BFS (level order)", "DFS pre-order", "Two Pointers", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Processing level by level with a queue is breadth-first search."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction levelOrder(root: TreeNode | null): number[][] {\n  const res: number[][] = [];\n  if (!root) return res;\n  let queue: TreeNode[] = [root];\n  while (queue.length) {\n    const level: number[] = [];\n    const next: TreeNode[] = [];\n    for (const node of queue) {\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    res.push(level);\n    queue = next;\n  }\n  return res;\n}",
+        "walkthrough": "Hold the current level in a queue; build the next level from all its children while recording values. Swapping queue for next advances one depth per iteration, giving a clean level grouping. O(n).",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "bank-lca-bst",
+      "title": "Lowest Common Ancestor (BST)",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "In a category tree, find the most specific shared parent category of two items.",
+      "statement": "Given a BST and two nodes p and q, return their lowest common ancestor.",
+      "hints": [
+        "Use the BST ordering: if both are smaller, go left; both larger, go right.",
+        "The first node that splits them (or equals one) is the LCA."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Walk down a BST choosing a side by value comparison. Pattern?",
+          "options": ["BST navigation (binary-search style)", "BFS", "Backtracking", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "Using the ordering to discard half the tree each step is binary-search-style descent."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "type TreeNode = { val: number; left: TreeNode | null; right: TreeNode | null };\n\nfunction lowestCommonAncestor(root: TreeNode | null, p: TreeNode, q: TreeNode): TreeNode | null {\n  let node = root;\n  while (node) {\n    if (p.val < node.val && q.val < node.val) node = node.left;\n    else if (p.val > node.val && q.val > node.val) node = node.right;\n    else return node;\n  }\n  return null;\n}",
+        "walkthrough": "Descend from the root: if both targets are smaller, the LCA is left; if both larger, it's right; the moment they fall on opposite sides (or one matches the current node), that node is the lowest common ancestor. O(h).",
+        "complexity": { "time": "O(h)", "space": "O(1)" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "bank-binary-search",
+  "title": "Binary Search — Practice",
+  "blurb": "Halve the search space — even when the answer isn't an array index.",
+  "difficulty": "medium",
+  "patterns": ["binary-search"],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-binary-search-basic",
+      "title": "Binary Search",
+      "difficulty": "easy",
+      "pattern": "binary-search",
+      "realWorld": "Look up a price in a sorted catalog without scanning every row.",
+      "statement": "Given a sorted array `nums` and a `target`, return the index of target, or -1 if absent. O(log n) required.",
+      "hints": [
+        "Compare the middle to the target each step.",
+        "Discard the half that can't contain the target."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the midpoint (avoiding overflow style):",
+          "codeTemplate": "const mid = (lo + hi) >> ___;",
+          "blanks": [{ "answer": "1", "accept": ["1"] }],
+          "explanation": "Right-shifting by 1 halves the sum — an integer midpoint."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function search(nums: number[], target: number): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+        "walkthrough": "Maintain a [lo, hi] window. Check the middle; if it's the target you're done, otherwise the sorted order tells you which half to keep. Each step halves the range, so it's O(log n).",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-search-rotated",
+      "title": "Search in Rotated Sorted Array",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "A sorted log was rotated at an unknown restart point; find a timestamp in O(log n) anyway.",
+      "statement": "A sorted array was rotated at an unknown pivot. Given `nums` and `target`, return its index or -1, in O(log n).",
+      "hints": [
+        "At each step, one half is still sorted — figure out which.",
+        "If the target falls inside the sorted half, search there; else search the other half."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Find a value in a rotated sorted array in O(log n). Pattern?",
+          "options": ["Binary Search (with a sorted-half check)", "Two Pointers", "Hashing", "Sliding Window"],
+          "correctIndex": 0,
+          "explanation": "It's binary search adapted to decide which side stays sorted each step."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function searchRotated(nums: number[], target: number): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[lo] <= nums[mid]) {        // left half sorted\n      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;\n      else lo = mid + 1;\n    } else {                            // right half sorted\n      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return -1;\n}",
+        "walkthrough": "Even after rotation, at least one side of mid is sorted. Detect which by comparing nums[lo] to nums[mid], then check whether the target lies within that sorted side's range — if so, search it; otherwise search the other side. Still O(log n).",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-koko-bananas",
+      "title": "Koko Eating Bananas",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "Pick the slowest machine speed that still finishes all jobs before a deadline — minimize wear while meeting the cutoff.",
+      "statement": "Given banana `piles` and `h` hours, find the minimum integer eating speed so that eating ceil(pile/speed) hours per pile finishes within `h` hours.",
+      "hints": [
+        "The answer (speed) is between 1 and max(piles).",
+        "Binary search the SPEED: faster speed → fewer hours (monotonic)."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Binary search over the ANSWER value (speed), not over an array. Pattern?",
+          "options": ["Binary Search on the answer", "Greedy", "DP", "Two Pointers"],
+          "correctIndex": 0,
+          "explanation": "When feasibility is monotonic in a numeric answer, you binary-search that value."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function minEatingSpeed(piles: number[], h: number): number {\n  let lo = 1;\n  let hi = Math.max(...piles);\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    let hours = 0;\n    for (const p of piles) hours += Math.ceil(p / mid);\n    if (hours <= h) hi = mid;   // mid works, try slower\n    else lo = mid + 1;          // too slow, speed up\n  }\n  return lo;\n}",
+        "walkthrough": "Hours needed strictly decrease as speed increases, so feasibility is monotonic — perfect for binary search on the speed itself between 1 and the largest pile. For each candidate speed, sum the hours and shrink toward the smallest speed that still meets the deadline. O(n log maxPile).",
+        "complexity": { "time": "O(n log maxPile)", "space": "O(1)" }
+      }
+    }
+  ]
+}
