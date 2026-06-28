@@ -1,0 +1,206 @@
+{
+  "id": "greedy",
+  "title": "Greedy",
+  "blurb": "Take the best-looking move right now and never look back. When a local choice provably leads to the global optimum, greedy beats heavier techniques in one pass.",
+  "difficulty": "intermediate",
+  "patterns": ["greedy"],
+  "lessons": [
+    {
+      "id": "the-greedy-bet",
+      "title": "The Greedy Bet",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Commit to the local best",
+          "body": "A greedy algorithm makes the choice that looks best at the current step and commits to it forever — no undo, no reconsidering. When the problem has the right structure, that single forward pass lands exactly on the optimal answer, far cheaper than exploring every option.",
+          "callout": {
+            "kind": "info",
+            "text": "Greedy is the opposite of backtracking: backtracking tries everything and undoes; greedy makes one irreversible best-looking move at each step."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "When it actually works",
+          "body": "Greedy is only correct when a problem has the 'greedy-choice property': a locally optimal pick is part of SOME globally optimal solution, and what's left is a smaller version of the same problem. If a short-sighted choice can paint you into a corner, greedy fails and you likely need DP.",
+          "callout": {
+            "kind": "warning",
+            "text": "The trap: greedy is fast and often LOOKS right but is wrong. Coin change with arbitrary denominations is the classic counter-example — grabbing the biggest coin first can miss the optimum. Always sanity-check on a tricky case."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Sort, then sweep",
+          "body": "Most greedy solutions start by SORTING — by finish time, by value, by start position — so the 'best next move' becomes 'the next item in order'. After sorting you sweep once, keeping a small running state (a last end time, a current reach, a running total).",
+          "code": {
+            "language": "typescript",
+            "content": "// Jump Game: can you reach the last index?\nfunction canJump(nums: number[]): boolean {\n  let reach = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (i > reach) return false;            // stuck before here\n    reach = Math.max(reach, i + nums[i]);   // greedily extend\n  }\n  return true;\n}"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What property must a problem have for greedy to be provably correct?",
+          "options": [
+            "A locally optimal choice is part of some global optimum (greedy-choice property)",
+            "The input must be sorted already",
+            "It must have no more than n choices",
+            "It must be solvable in O(1)"
+          ],
+          "correctIndex": 0,
+          "explanation": "Greedy works exactly when each locally best move keeps an optimal solution reachable and reduces to a smaller subproblem."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why is 'biggest coin first' NOT a safe general strategy for coin change?",
+          "options": [
+            "A short-sighted big coin can leave a remainder that needs many more coins than an optimal mix",
+            "It is too slow",
+            "Coins can't be sorted",
+            "It always uses too few coins"
+          ],
+          "correctIndex": 0,
+          "explanation": "With arbitrary denominations a greedy grab can overshoot the cheapest combination — that's why general coin change needs DP."
+        }
+      ]
+    },
+    {
+      "id": "recognizing-greedy",
+      "title": "Recognizing a Greedy Problem",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "The exchange argument",
+          "body": "To trust a greedy rule, argue that swapping any optimal solution's choice for the greedy one never makes things worse. If you can show 'taking the earliest-finishing meeting leaves at least as much room as any other first pick', the greedy choice is justified. This is the standard correctness proof.",
+          "callout": {
+            "kind": "note",
+            "text": "Interview tip: state WHY your greedy choice is safe (the exchange argument), even briefly. 'Picking the earliest end time frees the most remaining time' shows you didn't just guess."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Classic greedy signals",
+          "body": "Interval scheduling (max non-overlapping meetings → sort by end time), jump/reachability (track furthest reach), assigning resources (sort and match), and 'minimum number of X to cover Y'. These all have an obvious best-next-move that holds up.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: 'maximum number of non-overlapping…', 'minimum number of platforms/arrows/jumps', 'is it possible to reach…'. An obvious local rule + no need to revisit = greedy."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Greedy vs DP",
+          "body": "Both optimize, so how to choose? If a single deterministic rule suffices and you never need to weigh multiple futures, greedy wins (and is faster). If a choice's value depends on combinations of later choices — overlapping subproblems — you need DP. When unsure, try a small counter-example against greedy.",
+          "callout": {
+            "kind": "info",
+            "text": "Rule of thumb: greedy is O(n log n) (the sort) and never reconsiders; DP is polynomial but explores states. If greedy survives your counter-examples, prefer it."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Select the maximum number of meetings that don't overlap.' Which approach?",
+          "options": ["Greedy: sort by end time, take compatible meetings", "Backtracking over all subsets", "Binary Search", "Hashing"],
+          "correctIndex": 0,
+          "explanation": "Always taking the meeting that finishes earliest frees the most remaining time — the canonical greedy interval-scheduling result."
+        },
+        {
+          "type": "mcq",
+          "prompt": "You suspect a greedy rule might be wrong. What's the fastest sanity check?",
+          "options": [
+            "Try to construct a small counter-example where it fails",
+            "Run it on the largest possible input",
+            "Assume it's correct if it's fast",
+            "Switch to recursion without testing"
+          ],
+          "correctIndex": 0,
+          "explanation": "A single small failing case disproves a greedy rule instantly; if you can't find one, it's evidence (not proof) the rule holds."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "greedy-jump-game",
+      "title": "Can You Reach the Exit?",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "A delivery drone hops along charging pads; each pad lets it fly at most a certain number of pads forward. Starting at the first pad, can it reach the last one before running out of charge?",
+      "statement": "Given an array `nums` where nums[i] is the max jump length from index i, return true if you can reach the last index starting from index 0.",
+      "hints": [
+        "Track the FURTHEST index reachable so far as you sweep left to right.",
+        "If your current index ever exceeds that furthest reach, you're stuck.",
+        "No need to try specific jump lengths — just keep extending the reach."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What single value does the greedy sweep maintain?",
+          "options": [
+            "The furthest index reachable so far",
+            "The number of jumps taken",
+            "The minimum value seen",
+            "A stack of indices"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tracking the maximum reach lets you detect a gap the moment your position passes it — no backtracking needed."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Extend the reachable frontier from index i:",
+          "codeTemplate": "reach = Math.max(reach, i + ___);",
+          "blanks": [{ "answer": "nums[i]", "accept": ["nums[i]"] }],
+          "explanation": "From index i you can land anywhere up to i + nums[i]; the running max is the furthest you can get."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canJump(nums: number[]): boolean {\n  let reach = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (i > reach) return false;          // a gap we can't cross\n    reach = Math.max(reach, i + nums[i]); // greedily extend\n  }\n  return true;\n}",
+        "walkthrough": "Sweep once, maintaining the furthest index reachable. At each position, if it lies beyond the current reach there's an uncrossable gap, so return false. Otherwise update the reach with this position's jump. Reaching the end of the loop means every index was reachable. One O(n) pass, O(1) memory.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "greedy-max-meetings",
+      "title": "Pack the Conference Room",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "One room, many meeting requests with fixed start/end times. You want to host as MANY non-overlapping meetings as possible to maximize room usage.",
+      "statement": "Given meetings as [start, end] intervals, return the maximum number you can schedule in a single room without any overlap.",
+      "hints": [
+        "Sort the meetings by their END time.",
+        "Always take the meeting that finishes earliest among those that still fit.",
+        "Track the end time of the last accepted meeting; accept the next only if it starts at or after it."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Maximize non-overlapping intervals. Which greedy key do you sort by?",
+          "options": ["Earliest end time", "Earliest start time", "Longest duration", "Shortest duration"],
+          "correctIndex": 0,
+          "explanation": "Finishing earliest leaves the most remaining time for future meetings — the proven greedy choice for interval scheduling."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why does sorting by START time fail to maximize the count?",
+          "options": [
+            "An early-starting but long meeting can block several shorter ones that would have fit",
+            "Start times can't be compared",
+            "It double-counts meetings",
+            "It is slower to sort"
+          ],
+          "correctIndex": 0,
+          "explanation": "A meeting that starts first but runs long monopolizes the room; choosing by earliest finish frees time soonest."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxMeetings(meetings: number[][]): number {\n  meetings.sort((a, b) => a[1] - b[1]); // by end time\n  let count = 0;\n  let lastEnd = -Infinity;\n  for (const [start, end] of meetings) {\n    if (start >= lastEnd) {  // fits after the last accepted one\n      count++;\n      lastEnd = end;\n    }\n  }\n  return count;\n}",
+        "walkthrough": "Sort by end time so the earliest-finishing meeting is considered first. Sweep once, accepting a meeting whenever its start is not before the last accepted meeting's end, and advancing lastEnd. Each acceptance frees the maximum possible remaining time (the exchange argument), so this yields the largest non-overlapping set. O(n log n) for the sort, O(n) sweep.",
+        "complexity": { "time": "O(n log n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

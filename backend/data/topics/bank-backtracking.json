@@ -1,0 +1,225 @@
+{
+  "id": "bank-backtracking",
+  "title": "Backtracking — Practice",
+  "blurb": "Subsets, permutations, and constraint search.",
+  "difficulty": "medium",
+  "patterns": [
+    "backtracking",
+    "recursion"
+  ],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-combination-sum",
+      "title": "Combination Sum",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A budgeting tool lists every way to hit a target using repeatable expense amounts.",
+      "statement": "Given distinct `candidates` and a `target`, return all unique combinations summing to target. A number may be reused.",
+      "hints": [
+        "Recurse with a start index; reuse allows passing i (not i+1).",
+        "Prune when the running sum exceeds target."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "To allow REUSING the same candidate, recurse with which start index?",
+          "options": [
+            "i (the same index)",
+            "i + 1",
+            "0 each time",
+            "the last index"
+          ],
+          "correctIndex": 0,
+          "explanation": "Passing i again keeps the current candidate available for reuse without producing duplicate orderings."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function combinationSum(candidates: number[], target: number): number[][] {\n  const res: number[][] = [];\n  const path: number[] = [];\n  function backtrack(start: number, remain: number) {\n    if (remain === 0) { res.push([...path]); return; }\n    if (remain < 0) return;\n    for (let i = start; i < candidates.length; i++) {\n      path.push(candidates[i]);\n      backtrack(i, remain - candidates[i]); // reuse allowed\n      path.pop();\n    }\n  }\n  backtrack(0, target);\n  return res;\n}",
+        "walkthrough": "Build combinations with a start index so results stay order-free. Recursing on the same index permits reusing a candidate; subtracting from the remaining target lets us prune as soon as it goes negative and record when it hits zero.",
+        "complexity": {
+          "time": "O(2^target)",
+          "space": "O(target/min) depth"
+        }
+      }
+    },
+    {
+      "id": "bank-permutations",
+      "title": "Permutations",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A test harness enumerates every execution order of independent steps.",
+      "statement": "Given distinct `nums`, return all permutations.",
+      "hints": [
+        "Each position can take any unused element.",
+        "Track used elements; record when the path is full."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Generate all orderings using a used-set. Pattern?",
+          "options": [
+            "Backtracking",
+            "Heap",
+            "DP",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Filling each slot with any unused element and undoing is permutation backtracking."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function permute(nums: number[]): number[][] {\n  const res: number[][] = [];\n  const path: number[] = [];\n  const used = new Array(nums.length).fill(false);\n  function backtrack() {\n    if (path.length === nums.length) { res.push([...path]); return; }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;\n      used[i] = true; path.push(nums[i]);\n      backtrack();\n      path.pop(); used[i] = false;\n    }\n  }\n  backtrack();\n  return res;\n}",
+        "walkthrough": "At each depth, place any element not already used, marking it used on the way down and clearing it on the way back. A full-length path is a complete permutation. All n! orderings are produced.",
+        "complexity": {
+          "time": "O(n · n!)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-subsets-ii",
+      "title": "Subsets II (with Duplicates)",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A coupon engine lists unique bundles from a multiset of offers that may repeat.",
+      "statement": "Given `nums` that may contain duplicates, return all unique subsets.",
+      "hints": [
+        "Sort first so duplicates are adjacent.",
+        "At each depth, skip a value equal to its previous sibling."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Skip duplicate siblings at the same depth:",
+          "codeTemplate": "if (i > start && nums[i] === nums[i - 1]) ___;",
+          "blanks": [
+            {
+              "answer": "continue",
+              "accept": [
+                "continue"
+              ]
+            }
+          ],
+          "explanation": "Sorting plus skipping equal siblings avoids generating the same subset twice."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function subsetsWithDup(nums: number[]): number[][] {\n  nums.sort((a, b) => a - b);\n  const res: number[][] = [];\n  const path: number[] = [];\n  function backtrack(start: number) {\n    res.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      if (i > start && nums[i] === nums[i - 1]) continue; // skip dup sibling\n      path.push(nums[i]);\n      backtrack(i + 1);\n      path.pop();\n    }\n  }\n  backtrack(0);\n  return res;\n}",
+        "walkthrough": "Sorting groups duplicates so they can be skipped: at any given depth, choosing the same value twice would repeat a subset, so we skip a value equal to its previous sibling. Every node is still a valid subset, recorded on entry.",
+        "complexity": {
+          "time": "O(n · 2^n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-word-search",
+      "title": "Word Search",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A puzzle game checks whether a word can be traced through adjacent grid letters.",
+      "statement": "Given a board of letters and a `word`, return true if it can be formed by 4-adjacent cells without reusing a cell.",
+      "hints": [
+        "DFS from each cell matching the first letter.",
+        "Mark a cell visited during the path, then restore it on backtrack."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Path search through a grid with undo on failure. Pattern?",
+          "options": [
+            "Backtracking (DFS with restore)",
+            "BFS",
+            "Union-Find",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "Trying a path, marking cells, and restoring them on dead ends is grid backtracking."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function exist(board: string[][], word: string): boolean {\n  const rows = board.length, cols = board[0].length;\n  function dfs(r: number, c: number, k: number): boolean {\n    if (k === word.length) return true;\n    if (r < 0 || c < 0 || r >= rows || c >= cols || board[r][c] !== word[k]) return false;\n    const tmp = board[r][c];\n    board[r][c] = \"#\"; // mark visited\n    const found = dfs(r + 1, c, k + 1) || dfs(r - 1, c, k + 1) || dfs(r, c + 1, k + 1) || dfs(r, c - 1, k + 1);\n    board[r][c] = tmp; // restore\n    return found;\n  }\n  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (dfs(r, c, 0)) return true;\n  return false;\n}",
+        "walkthrough": "From every starting cell, depth-first match the word letter by letter into adjacent cells. Mark the current cell so the path cannot reuse it, recurse in four directions, then restore it when backing out so other paths can use it. Success at the word’s length returns true.",
+        "complexity": {
+          "time": "O(rows·cols·4^L)",
+          "space": "O(L)"
+        }
+      }
+    },
+    {
+      "id": "bank-palindrome-partition",
+      "title": "Palindrome Partitioning",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A text tool splits a string into segments that each read the same backwards.",
+      "statement": "Partition string `s` so every substring is a palindrome; return all possible partitionings.",
+      "hints": [
+        "Try every prefix; if it is a palindrome, recurse on the rest.",
+        "Backtrack the chosen prefix after exploring."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Cut at every valid palindromic prefix and recurse. Pattern?",
+          "options": [
+            "Backtracking",
+            "DP only",
+            "Two Pointers",
+            "Trie"
+          ],
+          "correctIndex": 0,
+          "explanation": "Choosing palindromic prefixes and undoing them enumerates all partitionings."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function partition(s: string): string[][] {\n  const res: string[][] = [];\n  const path: string[] = [];\n  const isPal = (l: number, r: number) => { while (l < r) if (s[l++] !== s[r--]) return false; return true; };\n  function backtrack(start: number) {\n    if (start === s.length) { res.push([...path]); return; }\n    for (let end = start; end < s.length; end++) {\n      if (isPal(start, end)) {\n        path.push(s.slice(start, end + 1));\n        backtrack(end + 1);\n        path.pop();\n      }\n    }\n  }\n  backtrack(0);\n  return res;\n}",
+        "walkthrough": "For each starting position, try every prefix; if it is a palindrome, fix it as a segment and recurse on the remainder. Undoing the segment lets the loop try a longer prefix. Reaching the end records one complete partitioning.",
+        "complexity": {
+          "time": "O(n · 2^n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-letter-combinations",
+      "title": "Letter Combinations of a Phone Number",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "An old-school keypad expands a digit string into every possible word it could spell.",
+      "statement": "Given digits 2-9, return all letter combinations the number could represent (phone keypad mapping).",
+      "hints": [
+        "Map each digit to its letters; recurse one digit at a time.",
+        "Append a letter, recurse to the next digit, then remove it."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Expand each digit into its letters across all positions. Pattern?",
+          "options": [
+            "Backtracking",
+            "Binary Search",
+            "Heap",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "Choosing one letter per digit and recursing is a backtracking enumeration."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function letterCombinations(digits: string): string[] {\n  if (!digits) return [];\n  const map: Record<string, string> = { \"2\": \"abc\", \"3\": \"def\", \"4\": \"ghi\", \"5\": \"jkl\", \"6\": \"mno\", \"7\": \"pqrs\", \"8\": \"tuv\", \"9\": \"wxyz\" };\n  const res: string[] = [];\n  const path: string[] = [];\n  function backtrack(i: number) {\n    if (i === digits.length) { res.push(path.join(\"\")); return; }\n    for (const ch of map[digits[i]]) {\n      path.push(ch);\n      backtrack(i + 1);\n      path.pop();\n    }\n  }\n  backtrack(0);\n  return res;\n}",
+        "walkthrough": "Walk the digits left to right; for each, try every mapped letter, recurse to the next digit, then undo. Reaching the end of the digit string yields one complete combination. The total count is the product of the per-digit letter counts.",
+        "complexity": {
+          "time": "O(4^n · n)",
+          "space": "O(n)"
+        }
+      }
+    }
+  ]
+}

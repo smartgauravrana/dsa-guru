@@ -95,6 +95,113 @@
         "walkthrough": "Carry both the largest and smallest products ending at the current index, because multiplying by a negative swaps their roles. Each step recomputes both from the new element and the two previous extremes, updating the global best. One pass, O(n).",
         "complexity": { "time": "O(n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-climbing-stairs",
+      "title": "Climbing Stairs",
+      "difficulty": "easy",
+      "pattern": "dp",
+      "realWorld": "A step-counter game counts the distinct ways to reach the top taking 1 or 2 steps.",
+      "statement": "You can climb 1 or 2 steps at a time. Return the number of distinct ways to reach step `n`.",
+      "hints": [
+        "Ways to reach step i = ways(i-1) + ways(i-2).",
+        "It is the Fibonacci recurrence; two rolling variables suffice."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the transition:",
+          "codeTemplate": "dp[i] = dp[i - 1] + dp[i - ___];",
+          "blanks": [
+            {
+              "answer": "2",
+              "accept": [
+                "2"
+              ]
+            }
+          ],
+          "explanation": "You arrive at step i either from i-1 (one step) or i-2 (two steps)."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function climbStairs(n: number): number {\n  let a = 1, b = 1;\n  for (let i = 2; i <= n; i++) {\n    const c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+        "walkthrough": "The number of ways to reach a step is the sum of the ways to reach the two steps below it — the Fibonacci recurrence. Two rolling variables replace a full table, giving O(n) time and O(1) space.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-house-robber",
+      "title": "House Robber",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "A scheduler picks non-adjacent time slots to maximize total reward without conflicts.",
+      "statement": "Given `nums` of house values, return the max total you can take without taking two adjacent houses.",
+      "hints": [
+        "At each house choose: skip it (keep prev best) or take it (its value + best two back).",
+        "Carry two running bests."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "The choice at house i compares which two options?",
+          "options": [
+            "skip = prev best, vs take = nums[i] + best two houses back",
+            "left vs right child",
+            "min vs max of window",
+            "sorted vs unsorted"
+          ],
+          "correctIndex": 0,
+          "explanation": "Either you skip house i (inherit the previous best) or rob it and add the best up to i-2."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function rob(nums: number[]): number {\n  let prev = 0, prev2 = 0;\n  for (const n of nums) {\n    const cur = Math.max(prev, prev2 + n);\n    prev2 = prev;\n    prev = cur;\n  }\n  return prev;\n}",
+        "walkthrough": "Track the best loot up to the previous house (prev) and the one before it (prev2). At each house the optimum is either skipping it (prev) or robbing it plus prev2. Roll the variables forward — O(n) time, O(1) space.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-coin-change",
+      "title": "Coin Change",
+      "difficulty": "medium",
+      "pattern": "dp",
+      "realWorld": "A vending machine makes a target amount with the fewest coins from fixed denominations.",
+      "statement": "Given coin denominations `coins` and an `amount`, return the fewest coins that sum to amount, or -1 if impossible.",
+      "hints": [
+        "dp[x] = fewest coins to make x; dp[0] = 0.",
+        "For each amount, try every coin and take the best dp[x - coin] + 1."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Fewest coins for an amount — greedy can fail, so use…",
+          "options": [
+            "Bottom-up DP over amounts",
+            "Two Pointers",
+            "Binary Search",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "Arbitrary denominations break greedy; a DP table over sub-amounts is correct."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function coinChange(coins: number[], amount: number): number {\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const coin of coins) {\n      if (coin <= x) dp[x] = Math.min(dp[x], dp[x - coin] + 1);\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}",
+        "walkthrough": "Build up the fewest-coins answer for every amount from 0 to the target. Each amount tries all coins, reusing the already-computed best for the remaining value. The final cell holds the optimum, or Infinity (→ -1) when no combination works.",
+        "complexity": {
+          "time": "O(amount × coins)",
+          "space": "O(amount)"
+        }
+      }
     }
   ]
 }

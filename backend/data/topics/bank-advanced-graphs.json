@@ -1,0 +1,225 @@
+{
+  "id": "bank-advanced-graphs",
+  "title": "Advanced Graphs — Practice",
+  "blurb": "Union-Find, topological order, and shortest paths.",
+  "difficulty": "hard",
+  "patterns": [
+    "graph",
+    "union-find",
+    "topological-sort",
+    "dijkstra"
+  ],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-redundant-connection",
+      "title": "Redundant Connection",
+      "difficulty": "medium",
+      "pattern": "union-find",
+      "realWorld": "A network finds the one cable whose removal turns a looped wiring back into a tree.",
+      "statement": "A tree of n nodes had one extra edge added. Return the edge that can be removed so the result is a tree (the last such edge if several).",
+      "hints": [
+        "Union endpoints as edges arrive.",
+        "The first edge whose endpoints already share a root closes the cycle."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Find the edge that creates a cycle as edges are added. Pattern?",
+          "options": [
+            "Union-Find",
+            "Dijkstra",
+            "Topological Sort",
+            "BFS"
+          ],
+          "correctIndex": 0,
+          "explanation": "Disjoint-set detects the edge whose endpoints are already connected."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findRedundantConnection(edges: number[][]): number[] {\n  const parent = Array.from({ length: edges.length + 1 }, (_, i) => i);\n  const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\n  for (const [a, b] of edges) {\n    const ra = find(a), rb = find(b);\n    if (ra === rb) return [a, b]; // already connected -> cycle\n    parent[ra] = rb;\n  }\n  return [];\n}",
+        "walkthrough": "Process edges in order, unioning endpoints. The first edge whose two endpoints already share a root would create a cycle, so it is the redundant one. Path compression keeps each union/find near-constant.",
+        "complexity": {
+          "time": "O(n · α(n))",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-graph-valid-tree",
+      "title": "Graph Valid Tree",
+      "difficulty": "medium",
+      "pattern": "union-find",
+      "realWorld": "A config validator checks that module dependencies form a single tree — fully connected, no cycles.",
+      "statement": "Given n nodes and an undirected `edges` list, return true if they form a valid tree.",
+      "hints": [
+        "A tree needs exactly n-1 edges and no cycle.",
+        "Union endpoints; a repeated root means a cycle."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Besides having no cycle, what edge count must a valid tree on n nodes have?",
+          "options": [
+            "exactly n - 1",
+            "exactly n",
+            "at least n",
+            "any number"
+          ],
+          "correctIndex": 0,
+          "explanation": "n-1 edges with no cycle guarantees a single connected acyclic component."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function validTree(n: number, edges: number[][]): boolean {\n  if (edges.length !== n - 1) return false;\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };\n  for (const [a, b] of edges) {\n    const ra = find(a), rb = find(b);\n    if (ra === rb) return false; // cycle\n    parent[ra] = rb;\n  }\n  return true;\n}",
+        "walkthrough": "A tree on n nodes has exactly n-1 edges, so any other count fails immediately. Union the endpoints; encountering an edge whose endpoints already share a root reveals a cycle. With n-1 edges and no cycle the graph is necessarily one connected tree.",
+        "complexity": {
+          "time": "O(n · α(n))",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-course-schedule-ii",
+      "title": "Course Schedule II",
+      "difficulty": "medium",
+      "pattern": "topological-sort",
+      "realWorld": "A curriculum planner outputs a concrete order to take courses given prerequisites.",
+      "statement": "Given numCourses and prerequisite pairs, return a valid order to finish all courses, or an empty array if impossible.",
+      "hints": [
+        "Kahn’s algorithm: queue in-degree-0 nodes, emit, decrement neighbours.",
+        "If the order is short, a cycle exists."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Produce a dependency-respecting order. Pattern?",
+          "options": [
+            "Topological Sort (Kahn)",
+            "Dijkstra",
+            "Union-Find",
+            "DFS flood fill"
+          ],
+          "correctIndex": 0,
+          "explanation": "Emitting nodes as their prerequisites clear is topological sorting."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findOrder(numCourses: number, prerequisites: number[][]): number[] {\n  const adj: number[][] = Array.from({ length: numCourses }, () => []);\n  const indeg = new Array(numCourses).fill(0);\n  for (const [a, b] of prerequisites) { adj[b].push(a); indeg[a]++; }\n  const q: number[] = [];\n  for (let i = 0; i < numCourses; i++) if (indeg[i] === 0) q.push(i);\n  const order: number[] = [];\n  while (q.length) {\n    const u = q.shift()!;\n    order.push(u);\n    for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n  }\n  return order.length === numCourses ? order : [];\n}",
+        "walkthrough": "Build in-degrees and seed a queue with courses having no prerequisites. Repeatedly emit a ready course and relax its dependents, queuing any that become free. If every course is emitted the order is valid; otherwise a cycle made completion impossible.",
+        "complexity": {
+          "time": "O(V + E)",
+          "space": "O(V + E)"
+        }
+      }
+    },
+    {
+      "id": "bank-alien-dictionary",
+      "title": "Alien Dictionary",
+      "difficulty": "hard",
+      "pattern": "topological-sort",
+      "realWorld": "A linguist infers an unknown alphabet’s letter order from a sorted word list.",
+      "statement": "Given words sorted by an unknown alphabet, return a possible letter order, or \"\" if invalid.",
+      "hints": [
+        "Adjacent words give one ordering constraint at their first differing letter.",
+        "Topologically sort the letters; detect contradictions/cycles."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Derive an order from pairwise constraints. Pattern?",
+          "options": [
+            "Topological Sort",
+            "Union-Find",
+            "Dijkstra",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "Letter precedence constraints form a DAG to topologically sort."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function alienOrder(words: string[]): string {\n  const adj = new Map<string, Set<string>>();\n  const indeg = new Map<string, number>();\n  for (const w of words) for (const c of w) { adj.set(c, adj.get(c) ?? new Set()); indeg.set(c, indeg.get(c) ?? 0); }\n  for (let i = 0; i + 1 < words.length; i++) {\n    const a = words[i], b = words[i + 1];\n    const min = Math.min(a.length, b.length);\n    if (a.length > b.length && a.slice(0, min) === b.slice(0, min)) return \"\"; // invalid prefix\n    for (let j = 0; j < min; j++) {\n      if (a[j] !== b[j]) { if (!adj.get(a[j])!.has(b[j])) { adj.get(a[j])!.add(b[j]); indeg.set(b[j], indeg.get(b[j])! + 1); } break; }\n    }\n  }\n  const q: string[] = [];\n  for (const [c, d] of indeg) if (d === 0) q.push(c);\n  let order = \"\";\n  while (q.length) { const c = q.shift()!; order += c; for (const n of adj.get(c)!) if (indeg.set(n, indeg.get(n)! - 1).get(n) === 0) q.push(n); }\n  return order.length === indeg.size ? order : \"\";\n}",
+        "walkthrough": "Each adjacent pair of words contributes one precedence edge at their first differing character (a longer word that is a prefix of a shorter one is invalid). Topologically sorting the resulting letter graph yields a valid alphabet; a leftover cycle means no consistent order exists.",
+        "complexity": {
+          "time": "O(total chars)",
+          "space": "O(unique letters)"
+        }
+      }
+    },
+    {
+      "id": "bank-network-delay",
+      "title": "Network Delay Time",
+      "difficulty": "medium",
+      "pattern": "dijkstra",
+      "realWorld": "An operator computes when a signal broadcast from one node reaches the whole weighted network.",
+      "statement": "Given directed weighted edges, n nodes, and source k, return the time for all nodes to receive a signal, or -1.",
+      "hints": [
+        "Dijkstra from k gives the shortest delay to each node.",
+        "Answer is the max delay; infinity means unreachable."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Single-source shortest path with non-negative weights. Algorithm?",
+          "options": [
+            "Dijkstra",
+            "BFS",
+            "Union-Find",
+            "Topological Sort"
+          ],
+          "correctIndex": 0,
+          "explanation": "Weighted non-negative single-source shortest paths is Dijkstra."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function networkDelayTime(times: number[][], n: number, k: number): number {\n  const adj: [number, number][][] = Array.from({ length: n + 1 }, () => []);\n  for (const [u, v, w] of times) adj[u].push([v, w]);\n  const dist = new Array(n + 1).fill(Infinity);\n  dist[k] = 0;\n  const pq = new MinHeap(); pq.push([0, k]); // [dist, node]\n  while (pq.size()) {\n    const [d, u] = pq.pop();\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) if (d + w < dist[v]) { dist[v] = d + w; pq.push([dist[v], v]); }\n  }\n  let ans = 0;\n  for (let i = 1; i <= n; i++) ans = Math.max(ans, dist[i]);\n  return ans === Infinity ? -1 : ans;\n}",
+        "walkthrough": "Run Dijkstra from the source: a min-heap settles the nearest node each step and relaxes its edges. Once all are settled, the network is fully reached at the maximum shortest delay; any node still at infinity is unreachable, so return -1.",
+        "complexity": {
+          "time": "O(E log V)",
+          "space": "O(V + E)"
+        }
+      }
+    },
+    {
+      "id": "bank-cheapest-flights",
+      "title": "Cheapest Flights Within K Stops",
+      "difficulty": "medium",
+      "pattern": "dijkstra",
+      "realWorld": "A travel app finds the cheapest route allowing at most k layovers.",
+      "statement": "Given flights [from, to, price], find the cheapest cost from src to dst using at most k stops, or -1.",
+      "hints": [
+        "Bellman-Ford style: relax edges k+1 times.",
+        "Use a snapshot of distances each round so a path uses at most k+1 edges."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why relax edges exactly k+1 times?",
+          "options": [
+            "Each round allows one more edge, so k stops = k+1 edges",
+            "To sort the edges",
+            "To detect negative cycles",
+            "It is arbitrary"
+          ],
+          "correctIndex": 0,
+          "explanation": "Bounding the number of relaxation rounds bounds the number of edges (hops) in the path."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findCheapestPrice(n: number, flights: number[][], src: number, dst: number, k: number): number {\n  let dist = new Array(n).fill(Infinity);\n  dist[src] = 0;\n  for (let i = 0; i <= k; i++) {\n    const next = [...dist];\n    for (const [u, v, w] of flights) {\n      if (dist[u] !== Infinity && dist[u] + w < next[v]) next[v] = dist[u] + w;\n    }\n    dist = next;\n  }\n  return dist[dst] === Infinity ? -1 : dist[dst];\n}",
+        "walkthrough": "Limit the number of edges in the path by running k+1 relaxation rounds (k stops means k+1 flights). Using a fresh snapshot of distances each round prevents a single round from chaining multiple edges, so the final distance respects the stop budget.",
+        "complexity": {
+          "time": "O(k · E)",
+          "space": "O(n)"
+        }
+      }
+    }
+  ]
+}

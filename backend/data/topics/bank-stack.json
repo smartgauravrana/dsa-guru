@@ -1,0 +1,225 @@
+{
+  "id": "bank-stack",
+  "title": "Stacks & Monotonic Stacks — Practice",
+  "blurb": "Match, evaluate, and find the next greater element.",
+  "difficulty": "medium",
+  "patterns": [
+    "stack",
+    "monotonic-stack"
+  ],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-valid-parentheses",
+      "title": "Valid Parentheses",
+      "difficulty": "easy",
+      "pattern": "stack",
+      "realWorld": "A code editor checks that every opening bracket has a correctly nested closing one.",
+      "statement": "Given a string of (), [], {}, return true if every bracket is closed by the matching type in the right order.",
+      "hints": [
+        "Push openers; on a closer, the top must be its match.",
+        "The stack must be empty at the end."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Match the most recent unclosed opener. Pattern?",
+          "options": [
+            "Stack (LIFO)",
+            "Queue",
+            "Hashing",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nested bracket matching needs last-in-first-out behaviour — a stack."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isValid(s: string): boolean {\n  const pairs: Record<string, string> = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack: string[] = [];\n  for (const c of s) {\n    if (c === \"(\" || c === \"[\" || c === \"{\") stack.push(c);\n    else if (stack.pop() !== pairs[c]) return false;\n  }\n  return stack.length === 0;\n}",
+        "walkthrough": "Push every opening bracket. On a closing bracket, the top of the stack must be its matching opener, otherwise the nesting is wrong. A non-empty stack at the end means unclosed brackets remain.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-min-stack",
+      "title": "Min Stack",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "realWorld": "A trading panel needs the current minimum price alongside normal push/pop in O(1).",
+      "statement": "Design a stack with push, pop, top, and getMin all in O(1).",
+      "hints": [
+        "Store the running minimum next to each value.",
+        "Each entry remembers the min of the stack below it."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Track the min as you push:",
+          "codeTemplate": "const min = stack.length ? Math.min(val, stack[stack.length - 1].min) : val;\nstack.push({ val, ___ });",
+          "blanks": [
+            {
+              "answer": "min",
+              "accept": [
+                "min"
+              ]
+            }
+          ],
+          "explanation": "Pairing each value with the min beneath it makes getMin an O(1) read."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class MinStack {\n  private stack: { val: number; min: number }[] = [];\n  push(val: number): void {\n    const min = this.stack.length ? Math.min(val, this.stack[this.stack.length - 1].min) : val;\n    this.stack.push({ val, min });\n  }\n  pop(): void { this.stack.pop(); }\n  top(): number { return this.stack[this.stack.length - 1].val; }\n  getMin(): number { return this.stack[this.stack.length - 1].min; }\n}",
+        "walkthrough": "Each stack entry caches the minimum of everything at or below it. Pushing computes the new min in O(1); popping discards an entry and the previous min automatically resurfaces. getMin just reads the top entry’s cached min.",
+        "complexity": {
+          "time": "O(1) per op",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-eval-rpn",
+      "title": "Evaluate Reverse Polish Notation",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "realWorld": "A calculator evaluates postfix expressions where operators follow their operands.",
+      "statement": "Evaluate an array of RPN tokens (integers and + - * /) and return the result.",
+      "hints": [
+        "Push numbers; on an operator pop two operands.",
+        "Mind operand order for - and /."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Operands pushed, operators consume the top two. Pattern?",
+          "options": [
+            "Stack",
+            "Queue",
+            "Heap",
+            "Recursion"
+          ],
+          "correctIndex": 0,
+          "explanation": "Postfix evaluation pops the two most recent operands — a stack."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function evalRPN(tokens: string[]): number {\n  const stack: number[] = [];\n  for (const t of tokens) {\n    if (t === \"+\" || t === \"-\" || t === \"*\" || t === \"/\") {\n      const b = stack.pop()!;\n      const a = stack.pop()!;\n      stack.push(t === \"+\" ? a + b : t === \"-\" ? a - b : t === \"*\" ? a * b : Math.trunc(a / b));\n    } else {\n      stack.push(Number(t));\n    }\n  }\n  return stack[0];\n}",
+        "walkthrough": "Scan the tokens: numbers are pushed, and each operator pops its two operands (the second popped is the left one), applies the operation, and pushes the result. The lone remaining value is the answer.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-daily-temperatures",
+      "title": "Daily Temperatures",
+      "difficulty": "medium",
+      "pattern": "monotonic-stack",
+      "realWorld": "A weather widget shows, for each day, how many days until it gets warmer.",
+      "statement": "Given daily `temperatures`, return an array where answer[i] is the number of days until a warmer temperature, or 0 if none.",
+      "hints": [
+        "Keep a stack of indices with decreasing temperatures.",
+        "When today is warmer, resolve everything colder on the stack."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Next warmer day for every index in one pass. Pattern?",
+          "options": [
+            "Monotonic Stack",
+            "Sliding Window",
+            "Binary Search",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "A decreasing stack of indices resolves each \"next greater\" as a warmer day appears."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function dailyTemperatures(temperatures: number[]): number[] {\n  const res = new Array(temperatures.length).fill(0);\n  const stack: number[] = []; // indices, decreasing temps\n  for (let i = 0; i < temperatures.length; i++) {\n    while (stack.length && temperatures[i] > temperatures[stack[stack.length - 1]]) {\n      const j = stack.pop()!;\n      res[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return res;\n}",
+        "walkthrough": "Hold a stack of indices whose temperatures strictly decrease. A warmer current day pops every colder index, recording the day gap as the wait. Each index is pushed and popped once, so the whole thing is linear despite the inner loop.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-next-greater-element",
+      "title": "Next Greater Element I",
+      "difficulty": "easy",
+      "pattern": "monotonic-stack",
+      "realWorld": "A price tracker maps each item to the next higher price appearing later in a master list.",
+      "statement": "For each value in `nums1` (a subset of `nums2`), find its next greater element to the right in nums2, or -1.",
+      "hints": [
+        "Precompute next-greater for nums2 with a monotonic stack.",
+        "Store results in a map keyed by value."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Next greater for each element via a decreasing stack. Pattern?",
+          "options": [
+            "Monotonic Stack + hash map",
+            "Two Pointers",
+            "Heap",
+            "DP"
+          ],
+          "correctIndex": 0,
+          "explanation": "A monotonic stack over nums2 resolves each \"next greater\"; a map serves the queries."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function nextGreaterElement(nums1: number[], nums2: number[]): number[] {\n  const nextGreater = new Map<number, number>();\n  const stack: number[] = [];\n  for (const n of nums2) {\n    while (stack.length && n > stack[stack.length - 1]) {\n      nextGreater.set(stack.pop()!, n);\n    }\n    stack.push(n);\n  }\n  return nums1.map((n) => nextGreater.get(n) ?? -1);\n}",
+        "walkthrough": "Sweep nums2 with a decreasing stack: each new value resolves the next-greater for every smaller value still on the stack, recorded in a map. Then answer each nums1 query by lookup. Linear in nums2 plus the query map.",
+        "complexity": {
+          "time": "O(n + m)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-largest-rectangle",
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "hard",
+      "pattern": "monotonic-stack",
+      "realWorld": "A layout tool finds the biggest solid rectangle that fits under a skyline of bar heights.",
+      "statement": "Given bar `heights`, return the area of the largest rectangle formed by contiguous bars.",
+      "hints": [
+        "Keep a stack of increasing-height bar indices.",
+        "When a shorter bar arrives, pop and compute areas using the popped bar as the limiting height."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Maximal rectangle under bars via a stack of indices. Pattern?",
+          "options": [
+            "Monotonic Stack",
+            "Sliding Window",
+            "Binary Search",
+            "Greedy"
+          ],
+          "correctIndex": 0,
+          "explanation": "An increasing-height index stack lets each bar settle its widest spanning rectangle."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function largestRectangleArea(heights: number[]): number {\n  const stack: number[] = []; // increasing heights (indices)\n  let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i === heights.length ? 0 : heights[i];\n    while (stack.length && heights[stack[stack.length - 1]] > h) {\n      const height = heights[stack.pop()!];\n      const left = stack.length ? stack[stack.length - 1] : -1;\n      best = Math.max(best, height * (i - left - 1));\n    }\n    stack.push(i);\n  }\n  return best;\n}",
+        "walkthrough": "Maintain a stack of bar indices with increasing heights. When a shorter bar appears, each taller bar popped can no longer extend, so compute its largest rectangle: its height times the width between the new bar and the bar below it on the stack. A trailing zero-height bar flushes the stack. Linear overall.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    }
+  ]
+}

@@ -28,7 +28,7 @@ void main() {
         as Map<String, dynamic>;
     final topic = Topic.fromJson(json);
 
-    expect(topic.lessons.length, 3);
+    expect(topic.lessons.length, 4);
     expect(topic.problems.length, 2);
 
     // Every question type used in content must round-trip.

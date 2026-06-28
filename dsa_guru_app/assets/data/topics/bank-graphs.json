@@ -91,6 +91,111 @@
         "walkthrough": "Model courses as a directed graph and look for a cycle. DFS marks a node 'visiting' on entry and 'done' on exit; reaching a node still in the 'visiting' state means a back-edge, i.e. a circular dependency. No cycle anywhere means everything is completable. O(V + E).",
         "complexity": { "time": "O(V + E)", "space": "O(V + E)" }
       }
+    },
+    {
+      "id": "bank-number-of-islands",
+      "title": "Number of Islands",
+      "difficulty": "medium",
+      "pattern": "graph",
+      "realWorld": "A satellite map counts distinct landmasses in a grid of water and land cells.",
+      "statement": "Given a grid of ‘1’ (land) and ‘0’ (water), return the number of islands (4-directionally connected land groups).",
+      "hints": [
+        "Scan every cell; on unseen land, flood-fill its whole island.",
+        "Sink visited land to avoid recounting."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Count connected groups of cells in a grid. Pattern?",
+          "options": [
+            "Graph traversal (DFS/BFS flood fill)",
+            "Binary Search",
+            "Sliding Window",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "Each unvisited land cell launches a flood fill marking its component — graph traversal."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function numIslands(grid: string[][]): number {\n  const rows = grid.length, cols = grid[0].length;\n  let count = 0;\n  const sink = (r: number, c: number) => {\n    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== '1') return;\n    grid[r][c] = '0';\n    sink(r + 1, c); sink(r - 1, c); sink(r, c + 1); sink(r, c - 1);\n  };\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === '1') { count++; sink(r, c); }\n    }\n  }\n  return count;\n}",
+        "walkthrough": "Walk every cell. The first land cell of an unexplored island bumps the count and triggers a flood fill that sinks (marks) all connected land so it is not counted again. Each cell is visited a constant number of times.",
+        "complexity": {
+          "time": "O(rows × cols)",
+          "space": "O(rows × cols) worst-case recursion"
+        }
+      }
+    },
+    {
+      "id": "bank-rotting-oranges",
+      "title": "Rotting Oranges",
+      "difficulty": "medium",
+      "pattern": "bfs",
+      "realWorld": "A warehouse models spoilage spreading from rotten produce to adjacent crates each minute.",
+      "statement": "In a grid, 2 = rotten, 1 = fresh, 0 = empty. Each minute rot spreads to 4-adjacent fresh oranges. Return minutes until none are fresh, or -1 if impossible.",
+      "hints": [
+        "Start BFS from ALL initially rotten cells at once (multi-source).",
+        "Each BFS layer is one minute; check for leftover fresh at the end."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Spread from many sources level by level, counting layers. Pattern?",
+          "options": [
+            "Multi-source BFS",
+            "DFS",
+            "Dijkstra",
+            "Union-Find"
+          ],
+          "correctIndex": 0,
+          "explanation": "Simultaneous spread measured in layers is multi-source breadth-first search."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function orangesRotting(grid: number[][]): number {\n  const rows = grid.length, cols = grid[0].length;\n  let fresh = 0;\n  let queue: [number, number][] = [];\n  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {\n    if (grid[r][c] === 2) queue.push([r, c]);\n    else if (grid[r][c] === 1) fresh++;\n  }\n  let minutes = 0;\n  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];\n  while (queue.length && fresh > 0) {\n    const next: [number, number][] = [];\n    for (const [r, c] of queue) {\n      for (const [dr, dc] of dirs) {\n        const nr = r + dr, nc = c + dc;\n        if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && grid[nr][nc] === 1) {\n          grid[nr][nc] = 2; fresh--; next.push([nr, nc]);\n        }\n      }\n    }\n    queue = next;\n    minutes++;\n  }\n  return fresh === 0 ? minutes : -1;\n}",
+        "walkthrough": "Seed a queue with every rotten orange and count fresh ones. Each BFS layer rots all current neighbours simultaneously — one minute per layer. When no fresh oranges remain the elapsed layers are the answer; any orange left fresh means it was unreachable, so return -1.",
+        "complexity": {
+          "time": "O(rows × cols)",
+          "space": "O(rows × cols)"
+        }
+      }
+    },
+    {
+      "id": "bank-connected-components",
+      "title": "Number of Connected Components",
+      "difficulty": "medium",
+      "pattern": "union-find",
+      "realWorld": "A social graph counts how many isolated friend clusters exist among users.",
+      "statement": "Given `n` nodes labelled 0..n-1 and an undirected `edges` list, return the number of connected components.",
+      "hints": [
+        "Union the two endpoints of each edge.",
+        "Start the count at n and decrement on each merge of distinct roots."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Count clusters as undirected edges are added. Pattern?",
+          "options": [
+            "Union-Find",
+            "Dijkstra",
+            "Topological Sort",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "Disjoint-set unions endpoints and the remaining root count is the number of components."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function countComponents(n: number, edges: number[][]): number {\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x: number): number => {\n    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n    return x;\n  };\n  let count = n;\n  for (const [a, b] of edges) {\n    const ra = find(a), rb = find(b);\n    if (ra !== rb) { parent[ra] = rb; count--; }\n  }\n  return count;\n}",
+        "walkthrough": "Each node begins as its own component, so the count starts at n. Every edge unions its endpoints; a merge of two different roots lowers the count by one. Path compression keeps finds near-constant, so the whole pass is nearly linear in the number of edges.",
+        "complexity": {
+          "time": "O(n + E · α(n))",
+          "space": "O(n)"
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,191 @@
+{
+  "id": "bit-manipulation",
+  "title": "Bit Manipulation",
+  "blurb": "Work directly with the 1s and 0s. XOR, AND, and shifts turn counting problems into O(1)-space one-liners — and encode whole sets inside a single integer.",
+  "difficulty": "intermediate",
+  "patterns": ["bit-manipulation"],
+  "lessons": [
+    {
+      "id": "bitwise-basics",
+      "title": "The Bitwise Toolkit",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Numbers are rows of bits",
+          "body": "Every integer is a row of binary digits. Bitwise operators act on those digits in parallel: AND (&) keeps a bit only if both inputs have it, OR (|) sets it if either does, XOR (^) sets it if exactly one does, and NOT (~) flips every bit. Shifts (<<, >>) slide the whole row left or right.",
+          "code": {
+            "language": "typescript",
+            "content": "  6 = 110\n  3 = 011\n6 & 3 = 010  (2)   // common bits\n6 | 3 = 111  (7)   // either bit\n6 ^ 3 = 101  (5)   // differing bits\n6 << 1 = 1100 (12)  // ×2\n6 >> 1 = 11   (3)   // ÷2"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "XOR is the secret weapon",
+          "body": "XOR has two magical properties: x ^ x = 0 (a value cancels itself) and x ^ 0 = x (zero leaves it alone). It's also commutative, so order doesn't matter. XOR-ing a whole list makes every PAIRED value vanish, leaving only what was unpaired.",
+          "callout": {
+            "kind": "info",
+            "text": "Because pairs cancel, XOR-ing a list where every number appears twice except one leaves exactly that single number — in O(n) time and O(1) space."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Three idioms worth memorizing",
+          "body": "Read bit i: (n >> i) & 1. Toggle/set with masks: n | (1 << i) sets bit i. Two power-tricks: n & (n − 1) clears the LOWEST set bit (great for counting bits), and n & -n ISOLATES the lowest set bit. A power of two has exactly one set bit, so n & (n − 1) === 0 tests for it.",
+          "code": {
+            "language": "typescript",
+            "content": "const isPowerOfTwo = (n: number) => n > 0 && (n & (n - 1)) === 0;\n\n// count set bits by repeatedly clearing the lowest\nfunction popcount(n: number): number {\n  let c = 0;\n  while (n) { n &= n - 1; c++; }\n  return c;\n}"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What is the result of x ^ x for any integer x?",
+          "options": ["0", "x", "1", "-x"],
+          "correctIndex": 0,
+          "explanation": "XOR of a value with itself is always 0 — identical bits differ in zero places."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the power-of-two test:",
+          "codeTemplate": "return n > 0 && (n & (n - ___)) === 0;",
+          "blanks": [{ "answer": "1", "accept": ["1"] }],
+          "explanation": "n & (n − 1) clears the lowest set bit; for a power of two (one set bit) the result is 0."
+        }
+      ]
+    },
+    {
+      "id": "bits-as-sets",
+      "title": "Bits as Sets & Spotting the Pattern",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "An integer is a tiny set",
+          "body": "With n ≤ ~30 items, a single integer can represent a SUBSET: bit i on means element i is included. Union is OR, intersection is AND, adding an element is | (1 << i), and removing is & ~(1 << i). Iterating from 0 to 2ⁿ − 1 enumerates every subset (a bitmask).",
+          "code": {
+            "language": "typescript",
+            "content": "// enumerate all subsets of n elements\nfor (let mask = 0; mask < (1 << n); mask++) {\n  for (let i = 0; i < n; i++) {\n    if ((mask >> i) & 1) { /* element i is in this subset */ }\n  }\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Why bother with bits",
+          "body": "Bit tricks replace extra data structures with arithmetic: no hash set, no array of booleans — just one integer and O(1) space. They also power bitmask DP (encoding 'which items used' as a state) and let you process all bits of a value in a fixed ~32 steps.",
+          "callout": {
+            "kind": "note",
+            "text": "Watch the language: JavaScript bitwise ops work on 32-bit signed integers, so ~, <<, and >> can produce negatives. Use >>> for an unsigned right shift when needed."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Spotting the pattern",
+          "body": "Reach for bit manipulation when you see: 'the one number that appears once', counting set bits, power-of-two checks, swapping/encoding without extra space, or 'try all subsets' with small n. The phrase 'without using extra memory' is a strong hint.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: pairing/cancellation ('every element twice except one'), subset enumeration with small n, or explicit O(1) space constraints."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Every number appears twice except one — find it using O(1) extra space.' Technique?",
+          "options": ["XOR all the numbers", "Hash map of counts", "Sort then scan", "Binary Search"],
+          "correctIndex": 0,
+          "explanation": "XOR cancels the paired values, leaving the lone number — and it needs no extra memory, unlike a hash map."
+        },
+        {
+          "type": "mcq",
+          "prompt": "To enumerate all subsets of n elements with a bitmask, you loop mask from 0 to:",
+          "options": ["(1 << n) - 1", "n - 1", "n²", "2n"],
+          "correctIndex": 0,
+          "explanation": "There are 2ⁿ subsets, represented by masks 0 through 2ⁿ − 1, i.e. (1 << n) − 1."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "bits-single-number",
+      "title": "The Unpaired Sensor",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A factory logs each sensor's ID twice per cycle — once on, once off — except one faulty sensor that logged only once. Find the faulty ID without allocating a big lookup table.",
+      "statement": "Given a non-empty array `nums` where every element appears exactly twice except one that appears once, return the single one. Use O(1) extra space.",
+      "hints": [
+        "A hash map works but uses O(n) space — can you do O(1)?",
+        "Recall x ^ x = 0 and x ^ 0 = x.",
+        "XOR every element together; paired values cancel out."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why does XOR-ing the whole array leave only the unpaired number?",
+          "options": [
+            "Each value that appears twice cancels to 0, and x ^ 0 = x",
+            "XOR sorts the array",
+            "XOR keeps the largest value",
+            "XOR counts occurrences"
+          ],
+          "correctIndex": 0,
+          "explanation": "Pairs XOR to 0 and drop out; the lone value XORed with all those zeros remains."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Accumulate the running XOR:",
+          "codeTemplate": "result ___= n;",
+          "blanks": [{ "answer": "^", "accept": ["^"] }],
+          "explanation": "result ^= n folds each element into the XOR so duplicates cancel."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function singleNumber(nums: number[]): number {\n  let result = 0;\n  for (const n of nums) result ^= n;\n  return result;\n}",
+        "walkthrough": "XOR is associative and commutative, and a value XORed with itself is 0. Folding every element into a running XOR makes all the duplicated values cancel in pairs, regardless of their order, leaving only the element that appeared once. One pass, a single integer of memory.",
+        "complexity": { "time": "O(n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bits-counting-bits",
+      "title": "Set-Bit Histogram",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A monitoring tool wants, for every value 0..n, how many feature flags are switched on (set bits) — to build a histogram of feature usage cheaply.",
+      "statement": "Given an integer `n`, return an array of length n+1 where ans[i] is the number of set bits (1s) in i.",
+      "hints": [
+        "Brute force counts bits per number in O(n log n) — can you reuse earlier answers?",
+        "Clearing the lowest set bit of i with i & (i - 1) gives a smaller number you've already solved.",
+        "So ans[i] = ans[i & (i - 1)] + 1."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What does i & (i - 1) produce?",
+          "options": [
+            "i with its lowest set bit cleared",
+            "i doubled",
+            "i with all bits flipped",
+            "the lowest set bit of i"
+          ],
+          "correctIndex": 0,
+          "explanation": "Subtracting 1 flips the lowest set bit and the zeros below it; ANDing clears that lowest set bit."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Reuse a previously computed smaller answer to build each result. What's the supporting idea?",
+          "options": ["DP recurrence over bit tricks", "Sorting", "Two Pointers", "Heap"],
+          "correctIndex": 0,
+          "explanation": "ans[i] = ans[i & (i-1)] + 1 is a one-line DP: each value depends on a strictly smaller already-solved one."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function countBits(n: number): number[] {\n  const ans = new Array(n + 1).fill(0);\n  for (let i = 1; i <= n; i++) {\n    ans[i] = ans[i & (i - 1)] + 1;\n  }\n  return ans;\n}",
+        "walkthrough": "Clearing the lowest set bit of i (via i & (i - 1)) yields a smaller number whose bit count we already computed. The true count for i is therefore that stored value plus one for the bit we just removed. Filling the array left to right makes every lookup a previously solved subproblem — O(n) total instead of recounting each number.",
+        "complexity": { "time": "O(n)", "space": "O(n)" }
+      }
+    }
+  ]
+}

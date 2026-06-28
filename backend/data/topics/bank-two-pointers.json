@@ -86,6 +86,114 @@
         "walkthrough": "Maintain three zones: everything before low is 0, between low and mid is 1, after high is 2. Inspect nums[mid]: a 0 swaps to the low region, a 2 swaps to the high region (don't advance mid — re-check the swapped value), a 1 just advances. One in-place pass, O(n).",
         "complexity": { "time": "O(n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-move-zeroes",
+      "title": "Move Zeroes",
+      "difficulty": "easy",
+      "pattern": "two-pointers",
+      "realWorld": "A playlist UI shifts all empty slots to the end while keeping the played songs in order.",
+      "statement": "Move all 0s in `nums` to the end in place while keeping the relative order of non-zero elements.",
+      "hints": [
+        "Keep a write pointer for the next non-zero slot.",
+        "Copy each non-zero forward, then fill the rest with 0."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "A slow write pointer trailing a fast read pointer in one pass. Pattern?",
+          "options": [
+            "Two Pointers (fast/slow)",
+            "Sliding Window",
+            "Hashing",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "A trailing write index and a leading read index is the fast/slow two-pointer move."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function moveZeroes(nums: number[]): number[] {\n  let write = 0;\n  for (let read = 0; read < nums.length; read++) {\n    if (nums[read] !== 0) {\n      [nums[write], nums[read]] = [nums[read], nums[write]];\n      write++;\n    }\n  }\n  return nums;\n}",
+        "walkthrough": "A write pointer marks where the next non-zero belongs. Scan with a read pointer; on each non-zero, swap it into the write slot and advance write. Zeroes naturally bubble to the tail. One in-place pass.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-two-sum-sorted-ii",
+      "title": "Two Sum II (Sorted)",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "realWorld": "A budgeting tool finds two sorted transactions that add up to a refund amount.",
+      "statement": "Given a 1-indexed sorted array `numbers` and a `target`, return the 1-based indices of the two numbers that add up to target.",
+      "hints": [
+        "Start one pointer at each end of the sorted array.",
+        "Grow the sum by moving left right; shrink it by moving right left."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the move when the sum is too small:",
+          "codeTemplate": "if (sum < target) left++;\nelse if (sum > target) ___;",
+          "blanks": [
+            {
+              "answer": "right--",
+              "accept": [
+                "right--",
+                "right -= 1"
+              ]
+            }
+          ],
+          "explanation": "A sum that is too big needs a smaller value, found by moving the right pointer left."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function twoSum(numbers: number[], target: number): number[] {\n  let l = 0;\n  let r = numbers.length - 1;\n  while (l < r) {\n    const sum = numbers[l] + numbers[r];\n    if (sum === target) return [l + 1, r + 1];\n    if (sum < target) l++;\n    else r--;\n  }\n  return [];\n}",
+        "walkthrough": "On a sorted array the converging two-pointer sum is monotone in each move: too small means advance left toward bigger values, too big means retreat right toward smaller ones. The pointers meet in one linear pass.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-remove-duplicates-sorted",
+      "title": "Remove Duplicates from Sorted Array",
+      "difficulty": "easy",
+      "pattern": "two-pointers",
+      "realWorld": "A contacts app de-dupes an already-sorted list in place before display.",
+      "statement": "Given a sorted array `nums`, remove duplicates in place so each element appears once and return the new length.",
+      "hints": [
+        "A slow pointer marks the last unique value written.",
+        "Advance it only when the fast pointer finds a new value."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Slow pointer writes uniques, fast pointer scans ahead. Pattern?",
+          "options": [
+            "Two Pointers (fast/slow)",
+            "Binary Search",
+            "Hashing",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "Writing compacted uniques behind a scanning pointer is the fast/slow two-pointer pattern."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function removeDuplicates(nums: number[]): number {\n  if (nums.length === 0) return 0;\n  let slow = 0;\n  for (let fast = 1; fast < nums.length; fast++) {\n    if (nums[fast] !== nums[slow]) {\n      slow++;\n      nums[slow] = nums[fast];\n    }\n  }\n  return slow + 1;\n}",
+        "walkthrough": "Because the array is sorted, duplicates are adjacent. The slow pointer holds the last unique written; whenever the fast pointer sees a different value, bump slow and copy it forward. The first slow+1 entries are the deduped result.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
     }
   ]
 }

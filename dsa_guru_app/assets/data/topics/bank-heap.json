@@ -63,6 +63,146 @@
         "walkthrough": "A max-heap (here a min-heap of negated weights) hands you the two heaviest stones each round in O(log n). Smash them, pushing back the difference when they differ, until one or zero stones remain. O(n log n) overall.",
         "complexity": { "time": "O(n log n)", "space": "O(n)" }
       }
+    },
+    {
+      "id": "bank-k-closest-points",
+      "title": "K Closest Points to Origin",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "A maps app returns the k nearest stations to the user’s location from a large set.",
+      "statement": "Given `points` and integer `k`, return the k points closest to the origin (by Euclidean distance).",
+      "hints": [
+        "Compare by squared distance — no need for sqrt.",
+        "Keep a size-k MAX-heap so the farthest of the winners is evictable."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Keep the k smallest distances with a bounded heap. Pattern?",
+          "options": [
+            "Size-k max-heap",
+            "Two Pointers",
+            "Binary Search",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "A size-k max-heap keyed by distance retains the k closest points in O(n log k)."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "// MaxHeap keyed by squared distance; pop removes the farthest.\nfunction kClosest(points: number[][], k: number): number[][] {\n  const heap = new MaxHeap(); // entries: [dist2, point]\n  for (const [x, y] of points) {\n    heap.push([x * x + y * y, [x, y]]);\n    if (heap.size() > k) heap.pop(); // drop the farthest\n  }\n  return heap.values().map((e: [number, number[]]) => e[1]);\n}",
+        "walkthrough": "Use squared distance to avoid square roots. Stream the points into a max-heap capped at size k: whenever it overflows, pop the farthest, so the heap always holds the k closest seen. After one pass it contains exactly the answer. O(n log k).",
+        "complexity": {
+          "time": "O(n log k)",
+          "space": "O(k)"
+        }
+      }
+    },
+    {
+      "id": "bank-kth-largest-stream",
+      "title": "Kth Largest in a Stream",
+      "difficulty": "easy",
+      "pattern": "heap",
+      "realWorld": "A live leaderboard reports the kth-best score after each new submission arrives.",
+      "statement": "Design a class initialized with k and a stream; add(val) returns the kth largest element seen so far.",
+      "hints": [
+        "Maintain a size-k MIN-heap of the largest values.",
+        "After each add, the root is the kth largest."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Why a size-k MIN-heap rather than a max-heap?",
+          "options": [
+            "Its root is the kth largest and small values are cheaply evicted",
+            "It sorts the stream",
+            "It uses less code",
+            "Max-heaps cannot peek"
+          ],
+          "correctIndex": 0,
+          "explanation": "The min of the top-k is exactly the kth largest, and new values evict the smallest survivor in O(log k)."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class KthLargest {\n  private heap = new MinHeap();\n  constructor(private k: number, nums: number[]) {\n    for (const n of nums) this.add(n);\n  }\n  add(val: number): number {\n    this.heap.push(val);\n    if (this.heap.size() > this.k) this.heap.pop();\n    return this.heap.peek();\n  }\n}",
+        "walkthrough": "Keep a min-heap holding only the k largest values seen. Each insertion pushes the new value and pops the smallest if the heap exceeds k, so its root is always the kth largest. Every add is O(log k).",
+        "complexity": {
+          "time": "O(log k) per add",
+          "space": "O(k)"
+        }
+      }
+    },
+    {
+      "id": "bank-task-scheduler",
+      "title": "Task Scheduler",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "A CPU spaces out identical jobs by a cooldown to avoid overheating, minimizing idle gaps.",
+      "statement": "Given task labels and cooldown `n` between identical tasks, return the least total time (including idles) to finish all tasks.",
+      "hints": [
+        "The most frequent task forces the schedule’s skeleton.",
+        "A heap of remaining counts lets you always run the busiest available task per cooldown window."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Repeatedly run the highest-remaining-count task within a cooldown window. Pattern?",
+          "options": [
+            "Greedy with a max-heap of counts",
+            "DP",
+            "Union-Find",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "A max-heap of frequencies drives the greedy fill of each cooldown cycle."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function leastInterval(tasks: string[], n: number): number {\n  const counts = new Map<string, number>();\n  for (const t of tasks) counts.set(t, (counts.get(t) ?? 0) + 1);\n  const heap = new MaxHeap();\n  for (const c of counts.values()) heap.push(c);\n  let time = 0;\n  while (heap.size()) {\n    const slot: number[] = [];\n    for (let i = 0; i <= n; i++) {\n      if (heap.size()) slot.push(heap.pop());\n    }\n    for (const c of slot) {\n      if (c - 1 > 0) heap.push(c - 1);\n    }\n    time += heap.size() ? n + 1 : slot.length; // last cycle has no trailing idle\n  }\n  return time;\n}",
+        "walkthrough": "Each cooldown cycle of length n+1 should run the tasks with the most remaining occurrences, so a max-heap of counts is drained up to n+1 tasks per cycle and decremented counts are pushed back. Full cycles cost n+1 (idles included); the final cycle costs only the tasks actually run.",
+        "complexity": {
+          "time": "O(total tasks)",
+          "space": "O(distinct tasks)"
+        }
+      }
+    },
+    {
+      "id": "bank-median-stream",
+      "title": "Find Median from Data Stream",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "A monitoring dashboard reports the running median latency as samples stream in.",
+      "statement": "Design a structure where addNum(x) ingests a value and findMedian() returns the median of all values so far.",
+      "hints": [
+        "Keep a max-heap of the lower half and a min-heap of the upper half.",
+        "Rebalance so their sizes differ by at most one; the median is at the heap tops."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Maintain a streaming median in O(log n) per insert. Pattern?",
+          "options": [
+            "Two heaps (max-heap low, min-heap high)",
+            "Sorting each query",
+            "Binary Search insert",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "Balancing a low max-heap against a high min-heap keeps the median at the boundary."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class MedianFinder {\n  private low = new MaxHeap();  // smaller half\n  private high = new MinHeap(); // larger half\n  addNum(num: number): void {\n    this.low.push(num);\n    this.high.push(this.low.pop());      // funnel max of low into high\n    if (this.high.size() > this.low.size()) this.low.push(this.high.pop());\n  }\n  findMedian(): number {\n    if (this.low.size() > this.high.size()) return this.low.peek();\n    return (this.low.peek() + this.high.peek()) / 2;\n  }\n}",
+        "walkthrough": "Split values into a max-heap of the lower half and a min-heap of the upper half. Each insert pushes into low, hands low’s max to high, then rebalances so low is never smaller than high. The median is low’s top (odd count) or the average of both tops (even). Inserts are O(log n).",
+        "complexity": {
+          "time": "O(log n) per add",
+          "space": "O(n)"
+        }
+      }
     }
   ]
 }

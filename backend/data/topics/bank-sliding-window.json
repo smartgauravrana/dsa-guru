@@ -63,6 +63,149 @@
         "walkthrough": "A window is fixable into one character when the number of non-majority characters (window size minus the most frequent count) is at most k. Expand right, and whenever that budget is exceeded, shrink from the left. Track the largest valid window — O(n).",
         "complexity": { "time": "O(n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-longest-substring-unique",
+      "title": "Longest Substring Without Repeating",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "A typing trainer measures the longest run of distinct keys before a repeat.",
+      "statement": "Given a string `s`, return the length of the longest substring with no repeating characters.",
+      "hints": [
+        "Grow a window with the right edge; track the last index of each char.",
+        "On a repeat inside the window, jump the left edge past the previous occurrence."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Longest distinct-character span in one pass. Pattern?",
+          "options": [
+            "Sliding Window",
+            "Two Pointers (converging)",
+            "Hashing only",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "A variable-size window that shrinks on a duplicate is the sliding-window pattern."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function lengthOfLongestSubstring(s: string): number {\n  const last = new Map<string, number>();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c) && last.get(c)! >= left) left = last.get(c)! + 1;\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+        "walkthrough": "Expand the window one character at a time, remembering each character’s most recent index. When the new character was already inside the current window, slide the left edge to just past its previous position so the window stays duplicate-free. Track the largest width seen.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(min(n, alphabet))"
+        }
+      }
+    },
+    {
+      "id": "bank-min-subarray-sum",
+      "title": "Minimum Size Subarray Sum",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "A fundraiser finds the fewest consecutive days whose donations first reach a goal.",
+      "statement": "Given positive `nums` and a `target`, return the minimal length of a contiguous subarray whose sum is ≥ target, or 0 if none.",
+      "hints": [
+        "Expand the right edge to grow the sum.",
+        "While the sum is ≥ target, shrink from the left and record the length."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Shrink the window while it still satisfies the target:",
+          "codeTemplate": "while (sum >= target) {\n  best = Math.min(best, right - left + 1);\n  sum -= nums[left___];\n}",
+          "blanks": [
+            {
+              "answer": "left++",
+              "accept": [
+                "left++",
+                "left += 1"
+              ]
+            }
+          ],
+          "explanation": "Removing nums[left] and advancing left shrinks the window from the front."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function minSubArrayLen(target: number, nums: number[]): number {\n  let left = 0, sum = 0, best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}",
+        "walkthrough": "Grow the window by adding the right element; whenever the running sum meets the target, record the width and shrink from the left to look for an even smaller qualifying window. Each index enters and leaves once, so it is linear.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-max-avg-subarray",
+      "title": "Maximum Average Subarray",
+      "difficulty": "easy",
+      "pattern": "sliding-window",
+      "realWorld": "A weather app finds the k-day stretch with the highest average temperature.",
+      "statement": "Given `nums` and an integer `k`, return the maximum average of any contiguous subarray of length k.",
+      "hints": [
+        "A fixed-size window of width k slides across the array.",
+        "Add the entering element and subtract the leaving one — no re-summing."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Best fixed-width-k window with O(1) updates. Pattern?",
+          "options": [
+            "Fixed-size Sliding Window",
+            "Heap",
+            "Prefix Sum only",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "A constant-width window updated by add-one/remove-one is the fixed-size sliding window."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findMaxAverage(nums: number[], k: number): number {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best / k;\n}",
+        "walkthrough": "Seed the sum of the first k elements, then slide: each step adds the new right element and drops the one that left the window, keeping the running sum in O(1). Track the maximum window sum and divide by k at the end.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-find-all-anagrams",
+      "title": "Find All Anagrams in a String",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "realWorld": "A plagiarism check scans a document for every window that is a rearrangement of a flagged phrase.",
+      "statement": "Given strings `s` and `p`, return the start indices of every substring of s that is an anagram of p.",
+      "hints": [
+        "Use a fixed window of length p.length and compare frequency counts.",
+        "Update counts incrementally as the window slides."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Fixed-width window plus letter-frequency match. Pattern?",
+          "options": [
+            "Sliding Window + frequency map",
+            "Backtracking",
+            "Binary Search",
+            "Trie"
+          ],
+          "correctIndex": 0,
+          "explanation": "Sliding a |p|-wide window and comparing counts finds all anagram positions in one pass."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findAnagrams(s: string, p: string): number[] {\n  if (s.length < p.length) return [];\n  const need = new Array(26).fill(0);\n  const win = new Array(26).fill(0);\n  const idx = (c: string) => c.charCodeAt(0) - 97;\n  for (const c of p) need[idx(c)]++;\n  const res: number[] = [];\n  for (let i = 0; i < s.length; i++) {\n    win[idx(s[i])]++;\n    if (i >= p.length) win[idx(s[i - p.length])]--;\n    if (i >= p.length - 1 && need.every((v, j) => v === win[j])) res.push(i - p.length + 1);\n  }\n  return res;\n}",
+        "walkthrough": "Maintain a frequency array for p and a sliding frequency array for the current |p|-wide window of s. Each step adds the entering letter and removes the one that falls off the back; whenever the two count arrays match, the window start is an anagram occurrence.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
     }
   ]
 }

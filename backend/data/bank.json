@@ -13,9 +13,11 @@
           "blurb": "Palindromes, triplets, and three-way partitions.",
           "difficulty": "medium",
           "order": 1,
-          "patterns": ["two-pointers"],
+          "patterns": [
+            "two-pointers"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -24,9 +26,11 @@
           "blurb": "Group, count, and find runs in O(n).",
           "difficulty": "medium",
           "order": 2,
-          "patterns": ["hashing"],
+          "patterns": [
+            "hashing"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -35,9 +39,11 @@
           "blurb": "Best spans and profits under a constraint.",
           "difficulty": "medium",
           "order": 3,
-          "patterns": ["sliding-window"],
+          "patterns": [
+            "sliding-window"
+          ],
           "lessonCount": 0,
-          "problemCount": 2,
+          "problemCount": 6,
           "available": true
         }
       ]
@@ -54,9 +60,11 @@
           "blurb": "Halve the space — even searching for an answer value.",
           "difficulty": "medium",
           "order": 1,
-          "patterns": ["binary-search"],
+          "patterns": [
+            "binary-search"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 8,
           "available": true
         },
         {
@@ -65,9 +73,12 @@
           "blurb": "Merge, remove, and reorder by re-wiring pointers.",
           "difficulty": "medium",
           "order": 2,
-          "patterns": ["linked-list", "fast-slow-pointers"],
+          "patterns": [
+            "linked-list",
+            "fast-slow-pointers"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -76,9 +87,39 @@
           "blurb": "Compare, validate, and traverse.",
           "difficulty": "medium",
           "order": 3,
-          "patterns": ["dfs", "bfs"],
+          "patterns": [
+            "dfs",
+            "bfs"
+          ],
           "lessonCount": 0,
-          "problemCount": 4,
+          "problemCount": 6,
+          "available": true
+        },
+        {
+          "id": "bank-stack",
+          "title": "Stacks & Monotonic Stacks",
+          "blurb": "Match, evaluate, and find the next greater element.",
+          "difficulty": "medium",
+          "order": 4,
+          "patterns": [
+            "stack",
+            "monotonic-stack"
+          ],
+          "lessonCount": 0,
+          "problemCount": 6,
+          "available": true
+        },
+        {
+          "id": "bank-tries",
+          "title": "Tries",
+          "blurb": "Prefix queries, autocomplete, and dictionary search.",
+          "difficulty": "medium",
+          "order": 5,
+          "patterns": [
+            "trie"
+          ],
+          "lessonCount": 0,
+          "problemCount": 6,
           "available": true
         }
       ]
@@ -95,9 +136,29 @@
           "blurb": "Islands, clones, and course schedules.",
           "difficulty": "medium",
           "order": 1,
-          "patterns": ["graph", "dfs", "bfs"],
+          "patterns": [
+            "graph",
+            "dfs",
+            "bfs"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
+          "available": true
+        },
+        {
+          "id": "bank-advanced-graphs",
+          "title": "Advanced Graphs",
+          "blurb": "Union-Find, topological order, and shortest paths.",
+          "difficulty": "hard",
+          "order": 2,
+          "patterns": [
+            "graph",
+            "union-find",
+            "topological-sort",
+            "dijkstra"
+          ],
+          "lessonCount": 0,
+          "problemCount": 6,
           "available": true
         }
       ]
@@ -114,9 +175,11 @@
           "blurb": "Subsequences, partitions, and products.",
           "difficulty": "medium",
           "order": 1,
-          "patterns": ["dp"],
+          "patterns": [
+            "dp"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -125,9 +188,11 @@
           "blurb": "Local moves that win globally.",
           "difficulty": "medium",
           "order": 2,
-          "patterns": ["greedy"],
+          "patterns": [
+            "greedy"
+          ],
           "lessonCount": 0,
-          "problemCount": 2,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -136,9 +201,11 @@
           "blurb": "Sort by edge, then sweep overlaps.",
           "difficulty": "medium",
           "order": 3,
-          "patterns": ["intervals"],
+          "patterns": [
+            "intervals"
+          ],
           "lessonCount": 0,
-          "problemCount": 3,
+          "problemCount": 6,
           "available": true
         },
         {
@@ -147,9 +214,38 @@
           "blurb": "Always pull the current best.",
           "difficulty": "medium",
           "order": 4,
-          "patterns": ["heap"],
+          "patterns": [
+            "heap"
+          ],
           "lessonCount": 0,
-          "problemCount": 2,
+          "problemCount": 6,
+          "available": true
+        },
+        {
+          "id": "bank-backtracking",
+          "title": "Backtracking",
+          "blurb": "Subsets, permutations, and constraint search.",
+          "difficulty": "medium",
+          "order": 5,
+          "patterns": [
+            "backtracking",
+            "recursion"
+          ],
+          "lessonCount": 0,
+          "problemCount": 6,
+          "available": true
+        },
+        {
+          "id": "bank-bit-manipulation",
+          "title": "Bit Manipulation",
+          "blurb": "XOR tricks, set bits, and bit arithmetic.",
+          "difficulty": "medium",
+          "order": 6,
+          "patterns": [
+            "bit-manipulation"
+          ],
+          "lessonCount": 0,
+          "problemCount": 6,
           "available": true
         }
       ]

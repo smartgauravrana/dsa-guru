@@ -1,0 +1,197 @@
+{
+  "id": "heaps-priority-queues",
+  "title": "Heaps & Priority Queues",
+  "blurb": "Always grab the current best without sorting everything. The data structure behind top-k, merging streams, and scheduling by priority.",
+  "difficulty": "intermediate",
+  "patterns": ["heap"],
+  "lessons": [
+    {
+      "id": "what-is-a-heap",
+      "title": "What is a Heap?",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A tree that only promises its top",
+          "body": "A heap is a binary tree with one rule: every parent is at least as extreme as its children. In a MIN-heap each parent is ≤ its kids, so the smallest value sits at the root. It does NOT fully sort the data — it only guarantees the very best element is instantly reachable at the top.",
+          "visualizer": "heap",
+          "callout": {
+            "kind": "info",
+            "text": "Two flavours: a min-heap exposes the smallest element at the root; a max-heap exposes the largest. Same structure, flipped comparison."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Stored as a flat array",
+          "body": "You never build actual node objects. A heap lives in a plain array: the node at index i has children at 2i+1 and 2i+2, and its parent at (i−1)/2. Because the tree stays 'complete' (filled left to right), there are no gaps and the math always lands on a real slot.",
+          "code": {
+            "language": "typescript",
+            "content": "// heap = [1, 3, 6, 5, 9, 8]\n//            1\n//          /   \\\n//         3     6\n//        / \\   /\n//       5   9 8\n// index i -> children 2i+1, 2i+2; parent (i-1)>>1"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Push and pop in O(log n)",
+          "body": "Insert by adding at the end and 'bubbling up' while it beats its parent. Remove the top by swapping in the last element and 'sinking it down' past its smaller child. Each path is the tree's height, so both operations cost O(log n). Reading the top is O(1).",
+          "callout": {
+            "kind": "note",
+            "text": "Building a heap from n items by repeated insert is O(n log n), but a one-shot 'heapify' from the bottom up is O(n) — a nice fact interviewers like to hear."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "In a min-heap, where is the smallest element?",
+          "options": ["At the root (index 0)", "At a leaf", "Anywhere — it isn't sorted", "At the last index"],
+          "correctIndex": 0,
+          "explanation": "The heap property forces every parent ≤ its children, so the global minimum bubbles to the root."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "For a node at array index i, complete the parent index (integer):",
+          "codeTemplate": "const parent = (i - 1) >> ___;",
+          "blanks": [{ "answer": "1", "accept": ["1"] }],
+          "explanation": "Right-shifting (i−1) by 1 is integer division by 2 — the parent's slot in the flat array."
+        }
+      ]
+    },
+    {
+      "id": "when-to-reach-for-a-heap",
+      "title": "When to Reach for a Heap",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "The 'top-k' radar",
+          "body": "If a question says top-k, k-largest, k-closest, k-th smallest, or 'merge k sorted things', a heap is almost always the intended tool. You keep only what you need instead of sorting the whole input — O(n log k) beats O(n log n) when k is small.",
+          "callout": {
+            "kind": "info",
+            "text": "Counter-intuitive but key: to keep the k LARGEST elements, use a MIN-heap of size k. The smallest of your winners sits on top, ready to be evicted the moment something bigger arrives."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Size-k heap for k-th largest",
+          "body": "Push every element; whenever the heap grows past k, pop the smallest. After one pass the heap holds exactly the k largest values, and its root is the k-th largest. You never sorted the other n−k elements.",
+          "code": {
+            "language": "typescript",
+            "content": "function kthLargest(nums: number[], k: number): number {\n  const heap = new MinHeap();\n  for (const x of nums) {\n    heap.push(x);\n    if (heap.size() > k) heap.pop(); // drop the smallest winner\n  }\n  return heap.peek(); // k-th largest\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Streaming and scheduling",
+          "body": "Heaps shine when data arrives over time and you can't sort it all at once: a running median (two heaps), the next task by priority, or repeatedly merging the smallest heads of several sorted lists. The heap re-orders itself as new items flow in.",
+          "callout": {
+            "kind": "warning",
+            "text": "A heap gives you the single best element fast, but it does NOT support 'give me the 5th element' or binary search. If you need full order or arbitrary lookups, sort or use a balanced tree instead."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Return the k closest points to the origin.' Which tool fits best?",
+          "options": ["Heap / Priority Queue", "Two Pointers", "Binary Search", "Dynamic Programming"],
+          "correctIndex": 0,
+          "explanation": "Keep a size-k max-heap by distance; the k survivors are the closest points. Classic heap signal."
+        },
+        {
+          "type": "mcq",
+          "prompt": "To keep track of the k LARGEST numbers in a stream, which heap do you use?",
+          "options": [
+            "A min-heap of size k",
+            "A max-heap of size k",
+            "A min-heap holding everything",
+            "A max-heap holding everything"
+          ],
+          "correctIndex": 0,
+          "explanation": "A size-k min-heap puts the smallest survivor on top, so a bigger incoming value can evict it in O(log k)."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "heap-kth-largest",
+      "title": "Kth Highest Score",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "A leaderboard ingests scores all day. At any moment you need the k-th highest score to set the 'top tier' cutoff — without re-sorting millions of entries each time.",
+      "statement": "Given an array `nums` and integer `k`, return the k-th largest element. Aim for O(n log k) time and O(k) space.",
+      "hints": [
+        "Sorting is O(n log n). Can you avoid ordering the elements you don't care about?",
+        "Maintain a heap that never grows beyond k.",
+        "If you keep the k largest in a MIN-heap, the answer is sitting at its root."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "k-th largest without fully sorting. Pick the technique.",
+          "options": ["Size-k min-heap", "Two Pointers", "Prefix Sum", "BFS"],
+          "correctIndex": 0,
+          "explanation": "A min-heap capped at size k retains exactly the k largest values; its root is the k-th largest."
+        },
+        {
+          "type": "mcq",
+          "prompt": "After processing all n elements, what does the size-k min-heap's root represent?",
+          "options": [
+            "The k-th largest element",
+            "The largest element",
+            "The smallest element overall",
+            "The median"
+          ],
+          "correctIndex": 0,
+          "explanation": "The heap holds the k largest values; the smallest of those (the root) is the k-th largest overall."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findKthLargest(nums: number[], k: number): number {\n  const heap = new MinHeap(); // push, pop (min), peek, size\n  for (const x of nums) {\n    heap.push(x);\n    if (heap.size() > k) heap.pop();\n  }\n  return heap.peek();\n}",
+        "walkthrough": "We never sort the whole array. A min-heap is kept at exactly size k: each new value is pushed, and if the heap overflows we pop its smallest. The survivors are always the k largest seen so far, so after one pass the root is the k-th largest. Each push/pop is O(log k), giving O(n log k) overall with O(k) memory.",
+        "complexity": { "time": "O(n log k)", "space": "O(k)" }
+      }
+    },
+    {
+      "id": "heap-merge-k-lists",
+      "title": "Merge the Sorted Feeds",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "realWorld": "An app pulls several already-sorted activity feeds (each from a different server) and must interleave them into one globally sorted timeline as efficiently as possible.",
+      "statement": "Given `k` sorted arrays, merge them into one sorted array. With N total elements, aim for O(N log k).",
+      "hints": [
+        "The next overall element is always the smallest current head among the k lists.",
+        "A heap holding one candidate per list gives that smallest head in O(log k).",
+        "When you take a head, push the next element from the same list."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "How many elements live in the heap at any time?",
+          "options": [
+            "At most k — one current head per list",
+            "All N elements",
+            "Exactly 2",
+            "It grows without bound"
+          ],
+          "correctIndex": 0,
+          "explanation": "You only ever hold the frontier: one candidate per non-empty list, so heap size ≤ k."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Repeatedly take the smallest among k sorted heads. Technique?",
+          "options": ["Min-heap of list heads", "Binary Search", "Sliding Window", "Union-Find"],
+          "correctIndex": 0,
+          "explanation": "A min-heap of the current heads yields the next output element in O(log k) each step."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function mergeKSorted(lists: number[][]): number[] {\n  const heap = new MinHeap(); // entries: [value, listIndex, elemIndex]\n  lists.forEach((l, i) => { if (l.length) heap.push([l[0], i, 0]); });\n  const out: number[] = [];\n  while (heap.size()) {\n    const [val, li, ei] = heap.pop();\n    out.push(val);\n    if (ei + 1 < lists[li].length) heap.push([lists[li][ei + 1], li, ei + 1]);\n  }\n  return out;\n}",
+        "walkthrough": "Seed the heap with the first element of each list. The minimum across all heads is the next output value; pop it, append it, and push the following element from that same list so the frontier advances. The heap never exceeds k entries, so each of the N pops/pushes costs O(log k) — O(N log k) total.",
+        "complexity": { "time": "O(N log k)", "space": "O(k)" }
+      }
+    }
+  ]
+}

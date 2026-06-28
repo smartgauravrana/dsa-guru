@@ -63,6 +63,149 @@
         "walkthrough": "Sweep left to right maintaining the farthest index reachable. If the current index sits beyond that reach, no jumps land here and you fail. Otherwise extend the reach; surviving to the end means the last index is reachable. O(n).",
         "complexity": { "time": "O(n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-gas-station",
+      "title": "Gas Station",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "A delivery loop decides which depot to start from so the truck never runs dry.",
+      "statement": "Given `gas[i]` and `cost[i]` to reach the next station, return the starting index to complete the circuit once, or -1 if impossible.",
+      "hints": [
+        "If total gas < total cost, it is impossible.",
+        "If the running tank goes negative, no station up to here can be the start — restart after it."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "When the running tank dips below zero at station i, what is the greedy move?",
+          "options": [
+            "Set the candidate start to i+1 and reset the tank",
+            "Restart from station 0",
+            "Stop and return -1 immediately",
+            "Move the end pointer"
+          ],
+          "correctIndex": 0,
+          "explanation": "No earlier start survives past i, so the only viable next candidate begins after i."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canCompleteCircuit(gas: number[], cost: number[]): number {\n  let total = 0, tank = 0, start = 0;\n  for (let i = 0; i < gas.length; i++) {\n    const diff = gas[i] - cost[i];\n    total += diff;\n    tank += diff;\n    if (tank < 0) { start = i + 1; tank = 0; }\n  }\n  return total >= 0 ? start : -1;\n}",
+        "walkthrough": "If overall gas covers overall cost a solution exists. Sweep once tracking a running tank; whenever it goes negative, every start up to here fails, so the next candidate start is the following station and the tank resets. The surviving candidate is the answer.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-jump-game-ii",
+      "title": "Jump Game II",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "A level map computes the fewest hops to the finish given each tile’s max jump.",
+      "statement": "Given `nums` where nums[i] is the max jump from i, return the minimum number of jumps to reach the last index (always reachable).",
+      "hints": [
+        "Track the farthest reach within the current jump’s range.",
+        "When you reach the end of the current range, you must jump — increment and extend the boundary."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Fewest jumps by extending a reachable frontier. Pattern?",
+          "options": [
+            "Greedy (BFS-like layers)",
+            "Backtracking",
+            "DP only",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "Counting boundary expansions of the reachable frontier is the greedy jump approach."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function jump(nums: number[]): number {\n  let jumps = 0, end = 0, farthest = 0;\n  for (let i = 0; i < nums.length - 1; i++) {\n    farthest = Math.max(farthest, i + nums[i]);\n    if (i === end) {\n      jumps++;\n      end = farthest;\n    }\n  }\n  return jumps;\n}",
+        "walkthrough": "Treat each jump as a level: within the current reachable range, track the farthest index any single jump can extend to. On reaching the range’s end you are forced to take a jump, so increment the count and push the boundary to that farthest reach. This counts the minimum jumps in one pass.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-partition-labels",
+      "title": "Partition Labels",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "A text formatter splits a string into the largest chunks where no letter is shared across chunks.",
+      "statement": "Partition string `s` into as many parts as possible so each letter appears in at most one part. Return the part sizes.",
+      "hints": [
+        "Record the last index of each character.",
+        "Extend the current part’s end to the farthest last-index seen; cut when the scan reaches it."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Extend the partition end to the letter’s last occurrence:",
+          "codeTemplate": "end = Math.max(end, last[s[i]]);\nif (i === end) { ___ }",
+          "blanks": [
+            {
+              "answer": "cut here",
+              "accept": [
+                "cut here",
+                "cut"
+              ]
+            }
+          ],
+          "explanation": "When the scan index meets the running end, no later letter belongs to this part, so close it."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function partitionLabels(s: string): number[] {\n  const last: Record<string, number> = {};\n  for (let i = 0; i < s.length; i++) last[s[i]] = i;\n  const res: number[] = [];\n  let start = 0, end = 0;\n  for (let i = 0; i < s.length; i++) {\n    end = Math.max(end, last[s[i]]);\n    if (i === end) {\n      res.push(end - start + 1);\n      start = i + 1;\n    }\n  }\n  return res;\n}",
+        "walkthrough": "First note each character’s last position. Sweeping left to right, keep stretching the current part’s end to the farthest last-occurrence among the letters seen. When the scan index reaches that end, every letter inside is fully contained, so cut a part and start the next.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-hand-of-straights",
+      "title": "Hand of Straights",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "realWorld": "A card game checks whether a hand can be dealt entirely into consecutive runs of fixed length.",
+      "statement": "Given `hand` and group size `w`, return true if the cards can be rearranged into groups of w consecutive values.",
+      "hints": [
+        "Count each value; always start a run from the smallest remaining card.",
+        "From that smallest, w consecutive values must all be available."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Always consume runs starting at the smallest leftover value. Pattern?",
+          "options": [
+            "Greedy + frequency map",
+            "DP",
+            "Two Pointers",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "Greedily forming each straight from the current minimum is provably optimal here."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isNStraightHand(hand: number[], w: number): boolean {\n  if (hand.length % w !== 0) return false;\n  const count = new Map<number, number>();\n  for (const c of hand) count.set(c, (count.get(c) ?? 0) + 1);\n  const keys = [...count.keys()].sort((a, b) => a - b);\n  for (const start of keys) {\n    const n = count.get(start)!;\n    if (n > 0) {\n      for (let k = start; k < start + w; k++) {\n        const have = count.get(k) ?? 0;\n        if (have < n) return false;\n        count.set(k, have - n);\n      }\n    }\n  }\n  return true;\n}",
+        "walkthrough": "Count the cards, then process values in ascending order. The smallest remaining value must begin a straight, so consume w consecutive values that many times; if any is missing, the hand cannot be partitioned. Succeeding through all values proves it can.",
+        "complexity": {
+          "time": "O(n log n)",
+          "space": "O(n)"
+        }
+      }
     }
   ]
 }

@@ -95,6 +95,58 @@
           "explanation": "Unsorted + pair-sum is the classic complement-trick (hashing) signal. Two Pointers would require sorting first."
         }
       ]
+    },
+    {
+      "id": "grouping-with-maps",
+      "title": "Grouping & Bucketing",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A map from key to a bucket",
+          "body": "Beyond counting, hash maps GROUP items that share a computed key. Anagrams share their sorted letters; numbers share a remainder; words share a length. The map key is whatever makes related items collide on purpose.",
+          "code": {
+            "language": "typescript",
+            "content": "const groups = new Map<string, string[]>();\nfor (const word of words) {\n  const key = [...word].sort().join(''); // anagrams share this\n  if (!groups.has(key)) groups.set(key, []);\n  groups.get(key)!.push(word);\n}"
+          },
+          "visualizer": "hashmap"
+        },
+        {
+          "type": "concept",
+          "heading": "Bucketing by value for O(n) counts",
+          "body": "When keys are bounded small integers (like frequencies 0..n), an ARRAY of buckets replaces sorting entirely. Top-k-frequent, for instance, buckets values by their count and reads the buckets from the top — O(n) instead of O(n log n).",
+          "callout": {
+            "kind": "note",
+            "text": "Choosing the right key is the whole trick: sorted-letters for anagrams, count for top-k, value%k for remainders."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Group a list of words so anagrams sit together.' Which key?",
+          "options": [
+            "The sorted-letters string of each word",
+            "The word length",
+            "The first character",
+            "A random id"
+          ],
+          "correctIndex": 0,
+          "explanation": "Anagrams share the exact same multiset of letters, so their sorted form is identical."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why can top-k-frequent run in O(n) rather than O(n log n)?",
+          "options": [
+            "Bucket values by their count and read buckets from the top — no sort",
+            "Hash maps are always sorted",
+            "Counting is free",
+            "It uses binary search"
+          ],
+          "correctIndex": 0,
+          "explanation": "Counts are bounded by n, so bucketing by count avoids a comparison sort."
+        }
+      ]
     }
   ],
   "problems": [

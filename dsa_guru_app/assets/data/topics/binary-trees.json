@@ -91,6 +91,58 @@
           "explanation": "DFS recursion nests as deep as the longest root-to-leaf path — the tree's height, O(h)."
         }
       ]
+    },
+    {
+      "id": "level-order-bfs",
+      "title": "Level-Order Traversal (BFS)",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Breadth, not depth",
+          "body": "DFS dives down one branch; BFS visits a tree level by level using a QUEUE. Enqueue the root, then repeatedly dequeue a node and enqueue its children. Processing one full queue-size at a time groups nodes by depth.",
+          "code": {
+            "language": "typescript",
+            "content": "function levelOrder(root: TreeNode | null): number[][] {\n  if (!root) return [];\n  const res: number[][] = [];\n  let queue = [root];\n  while (queue.length) {\n    const level: number[] = [];\n    const next: TreeNode[] = [];\n    for (const node of queue) {\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    res.push(level);\n    queue = next;\n  }\n  return res;\n}"
+          },
+          "visualizer": "binary-tree"
+        },
+        {
+          "type": "concept",
+          "heading": "When levels matter",
+          "body": "Reach for BFS when the question mentions levels, depth, \"nearest\", or a right-side view. Snapshotting the queue length at the start of each round is what lets you emit one array per level.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: \"level order\", \"minimum depth\", \"right side view\", \"zigzag\". Levels → BFS with a queue."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Return the values of a binary tree grouped by level.' Technique?",
+          "options": [
+            "BFS with a queue",
+            "In-order DFS",
+            "Binary Search",
+            "Union-Find"
+          ],
+          "correctIndex": 0,
+          "explanation": "Processing one queue-size worth of nodes at a time yields per-level groups."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What data structure drives level-order traversal?",
+          "options": [
+            "A queue (FIFO)",
+            "A stack (LIFO)",
+            "A heap",
+            "A hash map"
+          ],
+          "correctIndex": 0,
+          "explanation": "BFS dequeues nodes in arrival order, so it uses a queue."
+        }
+      ]
     }
   ],
   "problems": [

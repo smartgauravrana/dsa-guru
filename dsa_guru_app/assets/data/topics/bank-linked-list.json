@@ -96,6 +96,113 @@
         "walkthrough": "Split the list at its middle (fast/slow), reverse the back half, then zip the two halves together one node at a time. Each phase is O(n) and works in place with O(1) extra memory.",
         "complexity": { "time": "O(n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-reverse-list",
+      "title": "Reverse Linked List",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "realWorld": "An undo history stored as a forward list is flipped to replay actions newest-first.",
+      "statement": "Reverse a singly linked list and return the new head.",
+      "hints": [
+        "Walk the list re-pointing each node’s next to its predecessor.",
+        "Keep prev, current, and a saved next so you don’t lose the rest."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Save the rest before re-wiring the current node:",
+          "codeTemplate": "const next = cur.next;\ncur.next = prev;\nprev = cur;\ncur = ___;",
+          "blanks": [
+            {
+              "answer": "next",
+              "accept": [
+                "next"
+              ]
+            }
+          ],
+          "explanation": "Advancing cur to the saved next continues the walk after flipping the pointer."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function reverseList(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null;\n  let cur = head;\n  while (cur) {\n    const next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n  }\n  return prev;\n}",
+        "walkthrough": "Carry a prev pointer (initially null). For each node, stash its next, flip its pointer back to prev, then slide prev and cur forward. When cur runs off the end, prev is the new head. One pass, constant space.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-linked-list-cycle",
+      "title": "Linked List Cycle",
+      "difficulty": "easy",
+      "pattern": "fast-slow-pointers",
+      "realWorld": "A task queue detects a corrupted loop where a node points back into the chain.",
+      "statement": "Return true if the linked list has a cycle.",
+      "hints": [
+        "Advance one pointer by one and another by two.",
+        "If they ever meet, there is a cycle; if fast hits null, there isn’t."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Detect a loop with O(1) memory. Pattern?",
+          "options": [
+            "Fast & Slow Pointers",
+            "Hashing nodes",
+            "Two Pointers (converging)",
+            "Stack"
+          ],
+          "correctIndex": 0,
+          "explanation": "Floyd’s tortoise-and-hare uses two speeds and no extra memory."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function hasCycle(head: ListNode | null): boolean {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}",
+        "walkthrough": "Move slow one step and fast two. In a cyclic list the faster pointer eventually laps the slower and they collide; in an acyclic list fast reaches the end first. No auxiliary structure needed.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-middle-of-list",
+      "title": "Middle of the Linked List",
+      "difficulty": "easy",
+      "pattern": "fast-slow-pointers",
+      "realWorld": "A media player jumps to the midpoint of a track list without knowing its length up front.",
+      "statement": "Return the middle node of a singly linked list (the second middle if the length is even).",
+      "hints": [
+        "Advance fast twice for every single step of slow.",
+        "When fast reaches the end, slow is at the middle."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "When fast (2x speed) reaches the end, where is slow (1x speed)?",
+          "options": [
+            "At the middle node",
+            "At the head",
+            "At the last node",
+            "One before the end"
+          ],
+          "correctIndex": 0,
+          "explanation": "Moving at half the speed, slow has covered half the list when fast finishes."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function middleNode(head: ListNode | null): ListNode | null {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next;\n    fast = fast.next.next;\n  }\n  return slow;\n}",
+        "walkthrough": "Two pointers start at the head; fast moves twice as fast as slow. By the time fast falls off the end, slow has travelled exactly half the nodes and sits on the middle. One pass, no length precomputation.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
     }
   ]
 }

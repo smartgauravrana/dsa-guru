@@ -86,6 +86,165 @@
         "walkthrough": "Hours needed strictly decrease as speed increases, so feasibility is monotonic — perfect for binary search on the speed itself between 1 and the largest pile. For each candidate speed, sum the hours and shrink toward the smallest speed that still meets the deadline. O(n log maxPile).",
         "complexity": { "time": "O(n log maxPile)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-search-2d-matrix",
+      "title": "Search a Sorted Grid",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "A spreadsheet of readings is sorted left-to-right and top-to-bottom (each row starts higher than the previous row ends). Find whether a value appears without scanning every cell.",
+      "statement": "Given an `m x n` matrix where each row is sorted and the first value of each row exceeds the last value of the previous row, return true if `target` exists. Aim for O(log(m·n)).",
+      "hints": [
+        "The fully-sorted property means you can treat the grid as one flat sorted array.",
+        "Map a 1-D index k to a cell: row = k / cols, col = k % cols.",
+        "Run a normal binary search over indices 0 .. m·n − 1."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Convert a flat index `mid` into its grid cell coordinates:",
+          "codeTemplate": "const row = Math.floor(mid / cols), col = mid ___ cols;",
+          "blanks": [{ "answer": "%", "accept": ["%"] }],
+          "explanation": "Integer division gives the row; the remainder (modulo) gives the column."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "A grid that behaves like one long sorted array. Best search?",
+          "options": ["Binary Search over a virtual flat index", "BFS", "Two Pointers from corners", "Hashing every cell"],
+          "correctIndex": 0,
+          "explanation": "Because the rows chain together in sorted order, index→cell mapping turns it into plain binary search."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function searchMatrix(matrix: number[][], target: number): boolean {\n  const rows = matrix.length;\n  const cols = matrix[0].length;\n  let lo = 0;\n  let hi = rows * cols - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    const val = matrix[Math.floor(mid / cols)][mid % cols];\n    if (val === target) return true;\n    if (val < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return false;\n}",
+        "walkthrough": "The chaining condition (every row starts above the previous row's end) means the grid read row-by-row is globally sorted. We binary-search the flat index range and decode each mid into (row, col) with divide and modulo by the column count. One O(log(m·n)) search, no per-row work.",
+        "complexity": { "time": "O(log(m·n))", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-first-bad-version",
+      "title": "First Bad Build",
+      "difficulty": "easy",
+      "pattern": "binary-search",
+      "realWorld": "A CI pipeline produced versions 1..n. Some version introduced a regression and every build after it is also broken. Each `isBad(v)` check is an expensive test run — find the first bad version with as few checks as possible.",
+      "statement": "Versions 1..n go from good to bad at some point. Given an API `isBad(version)`, return the first bad version using the fewest calls.",
+      "hints": [
+        "Good…good, bad…bad is monotonic — perfect for a boundary search.",
+        "If mid is bad, the first bad one is at mid or earlier; keep mid.",
+        "If mid is good, the first bad one is strictly after mid."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "isBad(mid) returns true. How should the window update?",
+          "options": ["hi = mid", "hi = mid - 1", "lo = mid + 1", "lo = mid"],
+          "correctIndex": 0,
+          "explanation": "mid could itself be the FIRST bad version, so we keep it as a candidate with hi = mid."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "declare function isBad(version: number): boolean;\n\nfunction firstBadVersion(n: number): number {\n  let lo = 1;\n  let hi = n;\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (isBad(mid)) hi = mid;   // candidate, keep it\n    else lo = mid + 1;         // still good, go right\n  }\n  return lo;\n}",
+        "walkthrough": "The good→bad transition happens exactly once, so feasibility is monotonic. We binary-search the boundary: when a version tests bad we keep it (it might be the first), and when it tests good we move past it. The window converges on the first bad version in O(log n) checks instead of O(n).",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-sqrt-integer",
+      "title": "Integer Square Root",
+      "difficulty": "easy",
+      "pattern": "binary-search",
+      "realWorld": "Size a square thumbnail grid: given a target cell count, find the largest whole side length whose square still fits — without floating-point math.",
+      "statement": "Given a non-negative integer `x`, return floor(sqrt(x)) using only integer arithmetic.",
+      "hints": [
+        "The answer lies in [0, x]. Binary-search it.",
+        "Check mid·mid against x — but guard against overflow by comparing mid against x / mid.",
+        "Keep the largest mid whose square does not exceed x."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Largest integer whose square is <= x. Technique?",
+          "options": ["Binary search on the answer", "Newton's method only", "Linear scan", "Hashing"],
+          "correctIndex": 0,
+          "explanation": "mid·mid is monotonic in mid, so you binary-search the largest feasible side length."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function mySqrt(x: number): number {\n  if (x < 2) return x;\n  let lo = 1;\n  let hi = x;\n  let ans = 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (mid <= x / mid) {   // mid*mid <= x, overflow-safe\n      ans = mid;            // record best so far\n      lo = mid + 1;         // try bigger\n    } else {\n      hi = mid - 1;         // too big\n    }\n  }\n  return ans;\n}",
+        "walkthrough": "Squaring is monotonic, so the set of sides whose square fits in x is a prefix. We binary-search for the largest such side, recording each feasible mid before reaching for a bigger one. Comparing mid to x / mid instead of mid·mid to x sidesteps integer overflow. O(log x).",
+        "complexity": { "time": "O(log x)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-ship-within-days",
+      "title": "Ship Within D Days",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "Packages on a conveyor must be loaded in order onto a single ship each day. Pick the smallest ship capacity that clears the whole backlog within the promised number of days.",
+      "statement": "Given package weights in load order and `days`, return the least ship capacity so all packages ship within `days`, loading in order and never splitting a package.",
+      "hints": [
+        "Capacity must be at least max(weights) and at most sum(weights).",
+        "feasible(cap): greedily fill each day, count days needed — monotonic in cap.",
+        "Binary-search the smallest capacity whose day count is <= days."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What is the correct LOW bound for the capacity search?",
+          "options": [
+            "max(weights) — a day must hold at least the heaviest package",
+            "1",
+            "sum(weights)",
+            "the average weight"
+          ],
+          "correctIndex": 0,
+          "explanation": "No capacity below the heaviest single package can ever ship it, so the search starts at max(weights)."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Minimize a capacity subject to a monotonic 'fits in D days' check. Pattern?",
+          "options": ["Binary search on the answer + greedy feasibility", "Pure DP", "Sliding Window", "Backtracking"],
+          "correctIndex": 0,
+          "explanation": "Higher capacity never needs more days, so feasibility is monotonic — binary-search the capacity, checking each with a greedy pass."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function shipWithinDays(weights: number[], days: number): number {\n  const daysNeeded = (cap: number): number => {\n    let d = 1, load = 0;\n    for (const w of weights) {\n      if (load + w > cap) { d++; load = 0; }\n      load += w;\n    }\n    return d;\n  };\n  let lo = Math.max(...weights);\n  let hi = weights.reduce((a, b) => a + b, 0);\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (daysNeeded(mid) <= days) hi = mid; // fits, try smaller\n    else lo = mid + 1;                     // too small, grow\n  }\n  return lo;\n}",
+        "walkthrough": "Days-needed never increases as capacity grows, so feasibility is monotonic across [max(weights), sum(weights)]. We binary-search that capacity range; for each candidate a single greedy pass counts how many days it takes by filling each day until the next package would overflow. The window converges on the smallest capacity meeting the deadline. O(n log(sum)).",
+        "complexity": { "time": "O(n log(sum))", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "bank-find-min-rotated",
+      "title": "Minimum in Rotated Sorted Array",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "A sorted ring buffer of prices wrapped around at an unknown point. Recover the smallest price in O(log n) to re-baseline a chart.",
+      "statement": "A sorted array of distinct values was rotated at an unknown pivot. Return the minimum element in O(log n).",
+      "hints": [
+        "Compare nums[mid] to nums[hi] to learn which half holds the dip.",
+        "nums[mid] > nums[hi] ⇒ minimum is to the right of mid.",
+        "Otherwise the minimum is mid or to its left — keep mid."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the test against the right edge:",
+          "codeTemplate": "if (nums[mid] > nums[hi]) lo = mid + ___;",
+          "blanks": [{ "answer": "1", "accept": ["1"] }],
+          "explanation": "If mid exceeds the right edge, the rotation drop is to the right, so move lo past mid."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findMin(nums: number[]): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] > nums[hi]) lo = mid + 1; // min on the right\n    else hi = mid;                          // min is mid or left\n  }\n  return nums[lo];\n}",
+        "walkthrough": "Rotation creates one cliff where the largest value drops to the minimum. Comparing mid to the right edge says which side of the cliff mid sits on: bigger than the right end means the cliff is to the right; otherwise mid could be the minimum, so we keep it. The window collapses onto the single lowest value in O(log n).",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
     }
   ]
 }

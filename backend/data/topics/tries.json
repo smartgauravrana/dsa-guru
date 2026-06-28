@@ -1,0 +1,193 @@
+{
+  "id": "tries",
+  "title": "Tries (Prefix Trees)",
+  "blurb": "Store thousands of words by their shared letters. The structure behind autocomplete, spell-check, and lightning-fast 'starts with' queries.",
+  "difficulty": "intermediate",
+  "patterns": ["trie"],
+  "lessons": [
+    {
+      "id": "what-is-a-trie",
+      "title": "What is a Trie?",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A tree of shared prefixes",
+          "body": "A trie stores strings letter by letter along paths from the root. Words that share a prefix share the same path until they diverge. 'car', 'cart', and 'card' all walk c → a → r together, then branch. Each node is one character; a flag marks where a real word ends.",
+          "visualizer": "binary-tree"
+        },
+        {
+          "type": "concept",
+          "heading": "Each node is a little map of children",
+          "body": "A node holds a map from the next character to the child node, plus a boolean isEnd. To insert a word you walk character by character, creating missing children as you go, and set isEnd on the final node. No hashing of whole strings — you reuse the shared path.",
+          "code": {
+            "language": "typescript",
+            "content": "class TrieNode {\n  children: Map<string, TrieNode> = new Map();\n  isEnd = false;\n}\n\nfunction insert(root: TrieNode, word: string): void {\n  let node = root;\n  for (const ch of word) {\n    if (!node.children.has(ch)) node.children.set(ch, new TrieNode());\n    node = node.children.get(ch)!;\n  }\n  node.isEnd = true;\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Why it's worth the nodes",
+          "body": "Insert and search both cost O(L) where L is the word length — independent of how many words you've stored. A hash set also gives O(L) lookup, but it CAN'T answer 'how many stored words start with car?' in one walk. Prefix queries are the trie's whole reason to exist.",
+          "callout": {
+            "kind": "note",
+            "text": "Trade-off: a trie can use a lot of memory (a node per character per branch). Reach for it when prefix queries matter — otherwise a hash set is simpler."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What does the isEnd flag on a trie node mean?",
+          "options": [
+            "A complete word ends exactly at this node",
+            "This node is a leaf",
+            "This node has no children",
+            "This is the root"
+          ],
+          "correctIndex": 0,
+          "explanation": "isEnd distinguishes a real stored word from a mere prefix — e.g. 'car' is a word even though the path continues to 'cart'."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Inserting a word of length L into a trie costs:",
+          "options": ["O(L)", "O(log n)", "O(n)", "O(L²)"],
+          "correctIndex": 0,
+          "explanation": "You walk one node per character, creating children as needed — linear in the word's length, regardless of how many words are stored."
+        }
+      ]
+    },
+    {
+      "id": "searching-and-prefixes",
+      "title": "Search, Prefix, and Pattern",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Search vs startsWith",
+          "body": "Both walk the path for the query. The only difference is the finish line: search returns true only if you reach the end AND isEnd is set; startsWith returns true the moment you've walked every query character, word-end or not. Same traversal, different acceptance check.",
+          "code": {
+            "language": "typescript",
+            "content": "function walk(root: TrieNode, s: string): TrieNode | null {\n  let node = root;\n  for (const ch of s) {\n    const next = node.children.get(ch);\n    if (!next) return null; // path breaks\n    node = next;\n  }\n  return node;\n}\n\nconst search = (r, w) => { const n = walk(r, w); return !!n && n.isEnd; };\nconst startsWith = (r, p) => walk(r, p) !== null;"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Wildcards mean branching",
+          "body": "Add a '.' that matches any character and a plain walk no longer works — at a '.' you must try EVERY child. That turns search into a small DFS: recurse into all children for a wildcard, or the single matching child for a normal letter.",
+          "callout": {
+            "kind": "info",
+            "text": "This is why trie problems often pair with DFS/backtracking: a wildcard or a board search fans out across children instead of following one path."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Spotting the pattern",
+          "body": "Reach for a trie when you see: many words inserted then queried, 'starts with' or autocomplete, matching with wildcards, or scanning a grid for many dictionary words at once. The shared-prefix structure is what makes all of these efficient.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: the input is a SET of strings you'll query repeatedly by prefix. One string searched once? A trie is overkill."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Build a dictionary supporting addWord and search where search may contain . wildcards.' Which structure?",
+          "options": ["Trie + DFS for wildcards", "Hash set", "Binary Search", "Heap"],
+          "correctIndex": 0,
+          "explanation": "A hash set can't expand '.', but a trie can branch into all children at each wildcard via DFS."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the check that distinguishes a full word from a prefix:",
+          "codeTemplate": "return node !== null && node.___;",
+          "blanks": [{ "answer": "isEnd", "accept": ["isEnd", "isEnd === true"] }],
+          "explanation": "Reaching the end of the path isn't enough — isEnd confirms a complete word was stored here."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "trie-implement",
+      "title": "Build the Autocomplete Index",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A search box needs instant 'starts with' suggestions over a large vocabulary. You build the index once and then answer insert / exact-match / prefix-exists queries in time proportional to the query length.",
+      "statement": "Implement a Trie with insert(word), search(word) (exact word present?), and startsWith(prefix) (any word with this prefix?).",
+      "hints": [
+        "Each node maps a character to a child node plus an isEnd flag.",
+        "insert and both queries all walk the path character by character.",
+        "search requires isEnd at the end; startsWith just requires the path to exist."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What is the only difference between search and startsWith?",
+          "options": [
+            "search also requires isEnd at the final node",
+            "startsWith is recursive, search is not",
+            "search ignores the last character",
+            "There is no difference"
+          ],
+          "correctIndex": 0,
+          "explanation": "Both walk the path; search additionally demands that a complete word ends there (isEnd)."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "While inserting, create the child if missing:",
+          "codeTemplate": "if (!node.children.has(ch)) node.children.set(ch, new ___());",
+          "blanks": [{ "answer": "TrieNode", "accept": ["TrieNode"] }],
+          "explanation": "A missing edge for the next character means we extend the path with a fresh node."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class TrieNode {\n  children = new Map<string, TrieNode>();\n  isEnd = false;\n}\n\nclass Trie {\n  root = new TrieNode();\n\n  private walk(s: string): TrieNode | null {\n    let node = this.root;\n    for (const ch of s) {\n      const next = node.children.get(ch);\n      if (!next) return null;\n      node = next;\n    }\n    return node;\n  }\n\n  insert(word: string): void {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.children.has(ch)) node.children.set(ch, new TrieNode());\n      node = node.children.get(ch)!;\n    }\n    node.isEnd = true;\n  }\n\n  search(word: string): boolean {\n    const node = this.walk(word);\n    return node !== null && node.isEnd;\n  }\n\n  startsWith(prefix: string): boolean {\n    return this.walk(prefix) !== null;\n  }\n}",
+        "walkthrough": "Every operation walks the shared path one character at a time. insert creates any missing child and marks the final node as a word end. Both queries reuse the same walk; search additionally checks isEnd to separate a real word from a prefix, while startsWith only needs the path to survive. Each call is O(L) in the query length.",
+        "complexity": { "time": "O(L) per op", "space": "O(total characters inserted)" }
+      }
+    },
+    {
+      "id": "trie-wildcard-search",
+      "title": "Dictionary with Wildcards",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A crossword helper stores a word list and answers queries like 'c.t' — a dot matches any single letter — to suggest which entries could fit a partially filled slot.",
+      "statement": "Design a dictionary with addWord(word) and search(word), where search may contain '.' matching any single character. Return whether any stored word matches.",
+      "hints": [
+        "addWord is a normal trie insert.",
+        "For a normal character, follow the single matching child.",
+        "For '.', you don't know the letter — recurse into ALL children (a small DFS)."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "At a '.' in the query, what must search do?",
+          "options": [
+            "Recurse into every child node",
+            "Skip the character",
+            "Follow only the first child",
+            "Return false"
+          ],
+          "correctIndex": 0,
+          "explanation": "A wildcard can be any letter, so the search branches into all children and succeeds if any branch matches."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Trie traversal that fans out at wildcards. What's the supporting technique?",
+          "options": ["DFS / recursion over children", "Binary Search", "Sliding Window", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Wildcards turn a single path-walk into a depth-first exploration of multiple child paths."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class WordDictionary {\n  root = new TrieNode();\n\n  addWord(word: string): void {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.children.has(ch)) node.children.set(ch, new TrieNode());\n      node = node.children.get(ch)!;\n    }\n    node.isEnd = true;\n  }\n\n  search(word: string): boolean {\n    const dfs = (node: TrieNode, i: number): boolean => {\n      if (i === word.length) return node.isEnd;\n      const ch = word[i];\n      if (ch === '.') {\n        for (const child of node.children.values()) {\n          if (dfs(child, i + 1)) return true;\n        }\n        return false;\n      }\n      const next = node.children.get(ch);\n      return next ? dfs(next, i + 1) : false;\n    };\n    return dfs(this.root, 0);\n  }\n}",
+        "walkthrough": "addWord is a plain trie insert. search becomes a DFS over the trie: a concrete letter follows its one child, while a '.' tries every child and accepts if any sub-search reaches an isEnd node at the right depth. Without wildcards it's O(L); each wildcard can multiply the branching by the alphabet size, but real queries stay cheap.",
+        "complexity": { "time": "O(L) typical, more with wildcards", "space": "O(total characters)" }
+      }
+    }
+  ]
+}

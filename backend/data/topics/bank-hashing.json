@@ -86,6 +86,113 @@
         "walkthrough": "Load all values into a Set. A number begins a run only if n−1 is absent; from each such start, extend forward while the next integer exists. Because each number is only walked as part of one run, the total work is O(n).",
         "complexity": { "time": "O(n)", "space": "O(n)" }
       }
+    },
+    {
+      "id": "bank-two-sum",
+      "title": "Two Sum",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "A checkout finds two coupons that exactly hit a target discount, in one pass over an unsorted list.",
+      "statement": "Given an array `nums` and a `target`, return indices of the two numbers that add to target. Exactly one solution exists.",
+      "hints": [
+        "For each value x, you need target - x.",
+        "Store each value’s index in a map as you go and check for the complement first."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Unsorted array, find a pair summing to target in O(n). Pattern?",
+          "options": [
+            "Hashing (complement lookup)",
+            "Two Pointers",
+            "Binary Search",
+            "Sorting"
+          ],
+          "correctIndex": 0,
+          "explanation": "A hash map gives O(1) complement lookups, beating sort + two pointers when indices matter."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function twoSum(nums: number[], target: number): number[] {\n  const seen = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need)!, i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+        "walkthrough": "Walk once, and before storing each value check whether its complement (target - value) was already seen. The map turns the pair search into O(1) lookups, so the whole scan is linear without sorting.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-contains-duplicate",
+      "title": "Contains Duplicate",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "A ticketing system rejects a batch if any seat ID appears twice.",
+      "statement": "Return true if any value appears at least twice in `nums`, false if every element is distinct.",
+      "hints": [
+        "A set tracks what you have already seen.",
+        "Return true the moment you re-encounter a value."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Detect a repeat using a set:",
+          "codeTemplate": "if (seen.has(n)) return true;\nseen.___(n);",
+          "blanks": [
+            {
+              "answer": "add",
+              "accept": [
+                "add"
+              ]
+            }
+          ],
+          "explanation": "Adding each new value lets a later duplicate be caught by has()."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function containsDuplicate(nums: number[]): boolean {\n  const seen = new Set<number>();\n  for (const n of nums) {\n    if (seen.has(n)) return true;\n    seen.add(n);\n  }\n  return false;\n}",
+        "walkthrough": "A hash set records each value; the first time one is already present you have found a duplicate. O(n) time and space, versus O(n log n) for a sort-and-scan.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-valid-anagram",
+      "title": "Valid Anagram",
+      "difficulty": "easy",
+      "pattern": "hashing",
+      "realWorld": "A word game checks whether two tiles racks use exactly the same letters.",
+      "statement": "Given strings `s` and `t`, return true if t is an anagram of s (same letters, same counts).",
+      "hints": [
+        "Count letters of s, then subtract using t.",
+        "Any count going negative (or leftovers) means not an anagram."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Compare letter frequencies of two strings. Pattern?",
+          "options": [
+            "Hashing / Frequency Map",
+            "Two Pointers",
+            "Sliding Window",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "Counting and comparing character frequencies is the frequency-map use of hashing."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n  const count = new Map<string, number>();\n  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1);\n  for (const c of t) {\n    const left = (count.get(c) ?? 0) - 1;\n    if (left < 0) return false;\n    count.set(c, left);\n  }\n  return true;\n}",
+        "walkthrough": "Tally each character of s, then decrement for each character of t. If any count drops below zero, t has a letter s lacks; equal lengths plus no negatives guarantees identical multisets.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
     }
   ]
 }

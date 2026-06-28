@@ -1,0 +1,191 @@
+{
+  "id": "intervals",
+  "title": "Intervals",
+  "blurb": "Ranges that may overlap — merge them, insert into them, count collisions. Sort by an edge, then sweep once.",
+  "difficulty": "intermediate",
+  "patterns": ["intervals", "sorting"],
+  "lessons": [
+    {
+      "id": "sort-then-sweep",
+      "title": "Sort, Then Sweep",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Order tames overlap",
+          "body": "An interval is a pair [start, end] — a meeting, a booking, a covered range. Unsorted, deciding which intervals touch is messy. SORT them (almost always by start), and overlaps become adjacent: you only ever compare each interval to the one you're currently building.",
+          "callout": {
+            "kind": "info",
+            "text": "The first move on nearly every interval problem is the same: sort. Once sorted, a single left-to-right sweep usually finishes the job."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The overlap test",
+          "body": "Two intervals [a, b] and [c, d] overlap when each starts before the other ends: a ≤ d AND c ≤ b. After sorting by start, the test simplifies — the next interval overlaps the current one exactly when its start ≤ the current end.",
+          "code": {
+            "language": "typescript",
+            "content": "// sorted by start; 'last' is the interval we're extending\nif (start <= last[1]) {\n  last[1] = Math.max(last[1], end); // overlap: absorb it\n} else {\n  merged.push([start, end]);        // gap: start a new block\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Extend, don't just touch",
+          "body": "When intervals overlap you don't keep the incoming end blindly — you take the MAX of the two ends. A fully-contained interval (its end is smaller) must not shrink the block you've already built. That single Math.max is a common off-by-one slip.",
+          "callout": {
+            "kind": "warning",
+            "text": "last[1] = Math.max(last[1], end), not last[1] = end. Otherwise a short interval nested inside a long one wrongly truncates the merged range."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "After sorting intervals by start, two adjacent intervals [a,b] then [c,d] overlap when:",
+          "options": ["c <= b", "c < a", "d < b", "a == c"],
+          "correctIndex": 0,
+          "explanation": "With starts in order, the later interval begins at c; it overlaps the earlier one exactly when c does not exceed b."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Absorb an overlapping interval into the current block:",
+          "codeTemplate": "last[1] = Math.max(last[1], ___);",
+          "blanks": [{ "answer": "end", "accept": ["end"] }],
+          "explanation": "The merged block extends to the furthest end, so take the maximum of the two ends."
+        }
+      ]
+    },
+    {
+      "id": "patterns-on-intervals",
+      "title": "Merge, Insert, and Count",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Three jobs, one idea",
+          "body": "MERGE collapses all overlapping ranges into the fewest blocks. INSERT adds a new range into an already-sorted set and re-merges around it. COUNT overlaps (e.g. minimum meeting rooms) asks how many ranges are active at once. All start from sorted edges and a single sweep.",
+          "callout": {
+            "kind": "info",
+            "text": "If the question mentions [start, end] pairs and words like overlap, merge, free time, or rooms — you're in interval territory."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Counting concurrency with two timelines",
+          "body": "To find the maximum number of overlapping intervals (minimum rooms needed), separate all starts and all ends, sort each, and sweep them like a merge: a start bumps the active count up, an end brings it down. The peak active count is your answer.",
+          "code": {
+            "language": "typescript",
+            "content": "const starts = intervals.map(i => i[0]).sort((a, b) => a - b);\nconst ends   = intervals.map(i => i[1]).sort((a, b) => a - b);\nlet rooms = 0, peak = 0, e = 0;\nfor (let s = 0; s < starts.length; s++) {\n  while (ends[e] <= starts[s]) { rooms--; e++; } // a meeting freed up\n  rooms++;                                       // a meeting started\n  peak = Math.max(peak, rooms);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Sort key depends on the goal",
+          "body": "Merging and inserting sort by START. Maximizing non-overlapping picks (greedy) sorts by END. Counting concurrency splits starts and ends apart. Choosing the right edge to sort by is the real decision — get that right and the sweep is mechanical.",
+          "callout": {
+            "kind": "note",
+            "text": "Same data, different sort key per question. Ask: 'what makes the best next item appear first?' That dictates start vs end."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Given meeting intervals, find the minimum number of rooms required.' Which approach?",
+          "options": ["Sort starts and ends, sweep the active count", "Single sort by duration", "Binary Search", "Trie"],
+          "correctIndex": 0,
+          "explanation": "The peak number of simultaneously active meetings equals the rooms needed — found by sweeping sorted starts against sorted ends."
+        },
+        {
+          "type": "mcq",
+          "prompt": "For MERGING overlapping intervals, you sort by:",
+          "options": ["start time", "end time", "duration", "the second element only"],
+          "correctIndex": 0,
+          "explanation": "Sorting by start makes overlapping intervals adjacent so a single forward sweep can absorb them."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "intervals-merge",
+      "title": "Combine Overlapping Bookings",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "A calendar shows busy ranges, but some overlap or touch. To render a clean schedule you collapse overlapping busy ranges into the fewest solid blocks.",
+      "statement": "Given an array of intervals [start, end], merge all overlapping intervals and return the resulting non-overlapping intervals.",
+      "hints": [
+        "Sort the intervals by start time first.",
+        "Walk through, keeping the last merged block; if the next interval starts within it, extend the block's end.",
+        "Otherwise the next interval begins a new block."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "After sorting by start, when do you START A NEW block instead of extending?",
+          "options": [
+            "When the next interval's start is greater than the current block's end",
+            "When the next interval is shorter",
+            "When the next interval's end is smaller",
+            "Always — every interval is its own block"
+          ],
+          "correctIndex": 0,
+          "explanation": "A start beyond the current end means there's a gap, so the current block is finished and a new one begins."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Collapse overlapping ranges into the fewest blocks. Technique?",
+          "options": ["Sort by start, then sweep & merge", "Two Pointers from both ends", "Heap of all ends", "DFS"],
+          "correctIndex": 0,
+          "explanation": "Sorting by start makes overlaps adjacent so one linear sweep merges them."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function merge(intervals: number[][]): number[][] {\n  intervals.sort((a, b) => a[0] - b[0]);\n  const merged: number[][] = [intervals[0]];\n  for (let i = 1; i < intervals.length; i++) {\n    const [start, end] = intervals[i];\n    const last = merged[merged.length - 1];\n    if (start <= last[1]) {\n      last[1] = Math.max(last[1], end); // overlap: extend\n    } else {\n      merged.push([start, end]);        // gap: new block\n    }\n  }\n  return merged;\n}",
+        "walkthrough": "Sort by start so overlapping intervals sit next to each other. Carry the most recent merged block; if the next interval starts at or before that block's end, absorb it by stretching the end to the larger of the two (so a nested interval can't shrink it). A start beyond the end opens a fresh block. One sort plus a linear sweep.",
+        "complexity": { "time": "O(n log n)", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "intervals-min-rooms",
+      "title": "How Many Rooms Do We Need?",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "Given the day's meeting times, facilities wants the minimum number of rooms so no two concurrent meetings ever share one — the peak of simultaneous meetings.",
+      "statement": "Given meeting intervals [start, end], return the minimum number of rooms required so that no two overlapping meetings share a room.",
+      "hints": [
+        "The answer is the maximum number of meetings happening at the same instant.",
+        "Pull all start times and all end times into two sorted lists.",
+        "Sweep: each start needs a room (count up); each end that has passed frees one (count down). Track the peak."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "The minimum number of rooms equals…",
+          "options": [
+            "The maximum number of simultaneously active meetings",
+            "The total number of meetings",
+            "The longest meeting's duration",
+            "The number of distinct start times"
+          ],
+          "correctIndex": 0,
+          "explanation": "You need exactly as many rooms as the greatest overlap at any single moment."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "A meeting whose end has already passed frees a room:",
+          "codeTemplate": "while (ends[e] <= starts[s]) { rooms--; e___; }",
+          "blanks": [{ "answer": "++", "accept": ["++", "+= 1"] }],
+          "explanation": "Advancing the end pointer consumes that finished meeting, releasing its room before the next start."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function minMeetingRooms(intervals: number[][]): number {\n  const starts = intervals.map(i => i[0]).sort((a, b) => a - b);\n  const ends = intervals.map(i => i[1]).sort((a, b) => a - b);\n  let rooms = 0, peak = 0, e = 0;\n  for (let s = 0; s < starts.length; s++) {\n    while (e < ends.length && ends[e] <= starts[s]) { rooms--; e++; }\n    rooms++;\n    peak = Math.max(peak, rooms);\n  }\n  return peak;\n}",
+        "walkthrough": "Treat starts and ends as two separate sorted timelines. Walk the starts; before allocating a room for each new meeting, release any rooms whose meetings have already ended (ends[e] <= current start). Each start increments the active room count; the peak across the sweep is the minimum number of rooms needed. Two sorts dominate at O(n log n).",
+        "complexity": { "time": "O(n log n)", "space": "O(n)" }
+      }
+    }
+  ]
+}

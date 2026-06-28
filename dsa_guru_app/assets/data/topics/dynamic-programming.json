@@ -95,6 +95,59 @@
           "explanation": "Defining what each dp entry means and how it's built from smaller ones is the core of DP."
         }
       ]
+    },
+    {
+      "id": "two-d-dp",
+      "title": "2-D DP: Grids & Two Sequences",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "When one index is not enough",
+          "body": "Some problems need TWO indices to describe a subproblem: a position in string A and a position in string B (edit distance, longest common subsequence), or a row and column in a grid (unique paths, min path sum). The table becomes 2-D.",
+          "code": {
+            "language": "typescript",
+            "content": "// Unique paths in an m x n grid, moving only right/down\nconst dp = Array.from({ length: m }, () => new Array(n).fill(1));\nfor (let i = 1; i < m; i++)\n  for (let j = 1; j < n; j++)\n    dp[i][j] = dp[i - 1][j] + dp[i][j - 1];\nreturn dp[m - 1][n - 1];"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Read the recurrence off the choices",
+          "body": "Each cell depends on a few neighbours — the cell above, to the left, or the diagonal — mirroring the allowed moves or the match/no-match decision. Fill the table in an order where those dependencies are already computed.",
+          "callout": {
+            "kind": "note",
+            "text": "Telltale for 2-D DP: two sequences compared, or a grid you traverse with limited moves. The state is (i, j); the answer is usually a corner cell."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Length of the longest common subsequence of two strings.' Technique?",
+          "options": [
+            "2-D dynamic programming",
+            "1-D rolling DP only",
+            "Greedy",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Comparing two sequences needs a state indexed by a position in each — a 2-D table."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Unique-paths transition from the top and left cells:",
+          "codeTemplate": "dp[i][j] = dp[i - 1][j] + dp[i][j - ___];",
+          "blanks": [
+            {
+              "answer": "1",
+              "accept": [
+                "1"
+              ]
+            }
+          ],
+          "explanation": "You can only arrive from directly above (i-1, j) or directly left (i, j-1)."
+        }
+      ]
     }
   ],
   "problems": [

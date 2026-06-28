@@ -90,6 +90,54 @@
           "explanation": "left and right each advance at most n steps across the whole run, so the total work is linear."
         }
       ]
+    },
+    {
+      "id": "fixed-vs-variable-windows",
+      "title": "Fixed vs Variable Windows",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Two shapes of window",
+          "body": "A FIXED window has a constant width k — you add the entering element and drop the leaving one each step (max average, anagram check). A VARIABLE window grows and shrinks based on a condition (longest substring without repeats, smallest subarray ≥ target).",
+          "visualizer": "array-index"
+        },
+        {
+          "type": "concept",
+          "heading": "The shrink condition is everything",
+          "body": "For variable windows, the loop is: expand right always; while the window is INVALID, shrink from the left. Getting the invalidation rule right — too many distinct chars, sum too big — is what separates a correct window from an infinite loop.",
+          "code": {
+            "language": "typescript",
+            "content": "let left = 0, best = 0;\nfor (let right = 0; right < n; right++) {\n  // include arr[right]\n  while (/* window invalid */) {\n    // exclude arr[left]; left++;\n  }\n  best = Math.max(best, right - left + 1);\n}"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "A problem asks for the longest substring with at most 2 distinct characters. Which window?",
+          "options": [
+            "Variable — shrink when distinct count exceeds 2",
+            "Fixed width 2",
+            "Fixed width equal to the string length",
+            "No window needed"
+          ],
+          "correctIndex": 0,
+          "explanation": "The width is not fixed; you grow it and shrink whenever the constraint (≤ 2 distinct) breaks."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "'Maximum sum of any subarray of size exactly k.' Window type?",
+          "options": [
+            "Fixed-size sliding window",
+            "Variable-size sliding window",
+            "Two converging pointers",
+            "Binary search"
+          ],
+          "correctIndex": 0,
+          "explanation": "A constant width k with add-one/remove-one updates is the fixed window."
+        }
+      ]
     }
   ],
   "problems": [

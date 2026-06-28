@@ -253,6 +253,66 @@
       ],
       "template": "arr.sort((a, b) => a - b); // numeric ascending\n// now neighbors are adjacent: dedupe, pair, or sweep",
       "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    },
+    {
+      "id": "union-find",
+      "name": "Union-Find (Disjoint Set)",
+      "whenToUse": "When you must group elements into connected sets and quickly ask 'are these two in the same set?' — connectivity, components, cycle detection in an undirected graph.",
+      "telltaleSigns": [
+        "'Number of connected components / provinces'",
+        "Merging accounts/islands as edges arrive",
+        "Detect a cycle while adding undirected edges"
+      ],
+      "template": "const parent = Array.from({ length: n }, (_, i) => i);\nfunction find(x) {\n  while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n  return x;\n}\nfunction union(a, b) { parent[find(a)] = find(b); }",
+      "complexity": { "time": "O(α(n)) per op", "space": "O(n)" }
+    },
+    {
+      "id": "topological-sort",
+      "name": "Topological Sort",
+      "whenToUse": "When tasks have dependencies (a directed acyclic graph) and you need a valid order, or to detect that no order exists (a cycle).",
+      "telltaleSigns": [
+        "'Course schedule' / build order / prerequisites",
+        "Directed edges meaning 'must come before'",
+        "Detect a cycle in a directed graph"
+      ],
+      "template": "const indeg = new Array(n).fill(0);\nfor (const [u, v] of edges) indeg[v]++;\nconst q = [];\nfor (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\nconst order = [];\nwhile (q.length) {\n  const u = q.shift();\n  order.push(u);\n  for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n}\n// order.length < n  =>  cycle",
+      "complexity": { "time": "O(V + E)", "space": "O(V + E)" }
+    },
+    {
+      "id": "dijkstra",
+      "name": "Dijkstra's Shortest Path",
+      "whenToUse": "Shortest path from a source in a graph with non-negative edge weights — pull the closest unsettled node next using a min-heap.",
+      "telltaleSigns": [
+        "Weighted edges + 'shortest / cheapest / fastest path'",
+        "Non-negative weights (else use Bellman-Ford)",
+        "Single source to one or all targets"
+      ],
+      "template": "const dist = new Array(n).fill(Infinity);\ndist[src] = 0;\nconst pq = [[0, src]]; // [distance, node], min-heap\nwhile (pq.length) {\n  const [d, u] = pq.pop(); // heap-pop smallest\n  if (d > dist[u]) continue;\n  for (const [v, w] of adj[u]) if (d + w < dist[v]) {\n    dist[v] = d + w;\n    pq.push([dist[v], v]);\n  }\n}",
+      "complexity": { "time": "O(E log V)", "space": "O(V)" }
+    },
+    {
+      "id": "bit-manipulation",
+      "name": "Bit Manipulation",
+      "whenToUse": "When you can encode state in the bits of an integer, or exploit XOR/AND/shift identities to avoid extra memory or beat a counting brute force.",
+      "telltaleSigns": [
+        "'Single number' / find the one unpaired value",
+        "Count set bits / power-of-two checks",
+        "Subset enumeration via a bitmask"
+      ],
+      "template": "// XOR cancels pairs: a ^ a = 0, a ^ 0 = a\nlet x = 0;\nfor (const n of nums) x ^= n;\nreturn x; // the lone unpaired value\n\n// handy idioms:\n// n & (n - 1)  clears the lowest set bit\n// n & -n       isolates the lowest set bit\n// (n >> i) & 1 reads bit i",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "prefix-sum",
+      "name": "Prefix Sum",
+      "whenToUse": "When you answer many range-sum (or range-count) queries, or need subarrays meeting a sum condition — precompute running totals so any range is an O(1) subtraction.",
+      "telltaleSigns": [
+        "'Sum of elements between i and j' repeatedly",
+        "'Subarray sums to k' / count subarrays",
+        "Running total / cumulative anything"
+      ],
+      "template": "const prefix = [0];\nfor (const n of nums) prefix.push(prefix.at(-1) + n);\n// sum of nums[i..j] inclusive:\nconst rangeSum = prefix[j + 1] - prefix[i];",
+      "complexity": { "time": "O(n) build, O(1) query", "space": "O(n)" }
     }
   ]
 }

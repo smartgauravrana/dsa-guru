@@ -1,0 +1,197 @@
+{
+  "id": "backtracking",
+  "title": "Backtracking",
+  "blurb": "Try a choice, recurse, and undo it if it leads nowhere. The systematic way to generate every subset, permutation, or arrangement — and to prune the dead ends.",
+  "difficulty": "advanced",
+  "patterns": ["backtracking", "recursion"],
+  "lessons": [
+    {
+      "id": "choose-explore-unchoose",
+      "title": "Choose, Explore, Un-choose",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A guided walk through all possibilities",
+          "body": "Backtracking builds a candidate one decision at a time. At each step you CHOOSE an option, EXPLORE deeper by recursing, then UN-CHOOSE (undo) so you can try the next option from the same spot. It's a depth-first walk over a tree of partial solutions.",
+          "visualizer": "backtracking",
+          "callout": {
+            "kind": "info",
+            "text": "The three-beat rhythm is always the same: make a choice → recurse → take the choice back. The 'un-choose' is what separates backtracking from plain recursion."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The skeleton",
+          "body": "A path holds the choices made so far. When the path is a complete solution you record a COPY of it (the path keeps mutating, so you must copy). Otherwise you loop over the available choices, push one, recurse, then pop it back off.",
+          "code": {
+            "language": "typescript",
+            "content": "function backtrack(path, choices, results) {\n  if (isComplete(path)) {\n    results.push([...path]); // copy! path keeps changing\n    return;\n  }\n  for (const choice of choices) {\n    path.push(choice);                 // choose\n    backtrack(path, next(choices, choice), results); // explore\n    path.pop();                        // un-choose\n  }\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Why copy on success",
+          "body": "There is ONE path array, reused across the whole search. If you store the path directly, every result ends up pointing at the same array — which is empty by the time the search finishes. Always push [...path] (a snapshot), not path itself.",
+          "callout": {
+            "kind": "warning",
+            "text": "Forgetting the copy is the #1 backtracking bug: you get N identical (usually empty) results. results.push([...path]) snapshots the current state."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What does the 'un-choose' step (e.g. path.pop()) accomplish?",
+          "options": [
+            "Restores state so the next sibling choice starts clean",
+            "Ends the recursion",
+            "Records the solution",
+            "Skips the current choice"
+          ],
+          "correctIndex": 0,
+          "explanation": "Undoing the last choice returns the path to how it was before, letting the loop try the next option from the same node."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Record a SNAPSHOT of the path when it's complete:",
+          "codeTemplate": "results.push([...___]);",
+          "blanks": [{ "answer": "path", "accept": ["path"] }],
+          "explanation": "Spreading the path into a new array copies its current contents, since the single path array keeps mutating."
+        }
+      ]
+    },
+    {
+      "id": "pruning-and-recognizing",
+      "title": "Pruning & Recognizing the Pattern",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Cut dead branches early",
+          "body": "Naive backtracking explores an exponential tree. The win is PRUNING: the moment a partial path can't possibly become valid, stop and back out — don't recurse further. Checking constraints early (a used number, an out-of-range sum) chops away huge subtrees.",
+          "code": {
+            "language": "typescript",
+            "content": "// In combination-sum style problems, stop when the running\n// total already exceeds the target — no deeper choice can fix it.\nif (total > target) return;       // prune\nif (total === target) { record(); return; }"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Avoiding duplicate work",
+          "body": "Two tricks recur constantly. To avoid reusing an element, pass a START INDEX so you only look forward. To skip duplicate results, sort first and skip a choice equal to its previous sibling at the same depth. Both prune branches that would produce the same answer twice.",
+          "callout": {
+            "kind": "note",
+            "text": "Subsets/combinations use a start index (order doesn't matter). Permutations use a 'used' set (order matters, every position can be any unused element)."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Spotting the pattern",
+          "body": "Backtracking lights up when a problem asks for ALL valid configurations — every subset, permutation, combination, partition, or board placement — or for a yes/no on whether one exists under constraints. If you're enumerating arrangements, you're backtracking.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale words: 'all', 'every', 'generate', 'combinations', 'permutations', 'place the queens', 'fill the board'. Output size is often exponential — that's expected here."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Return all subsets of a set of distinct integers.' Which technique?",
+          "options": ["Backtracking", "Binary Search", "Sliding Window", "Heap"],
+          "correctIndex": 0,
+          "explanation": "Generating every subset is a canonical backtracking enumeration — include or exclude each element."
+        },
+        {
+          "type": "mcq",
+          "prompt": "In a combinations problem, why pass a START INDEX into the recursion?",
+          "options": [
+            "So each element is only considered once and order doesn't repeat",
+            "To make the recursion faster than O(1)",
+            "To allow elements to be reused infinitely",
+            "It has no effect"
+          ],
+          "correctIndex": 0,
+          "explanation": "Only looking forward from a start index prevents revisiting earlier elements, so {1,2} and {2,1} aren't both produced."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "backtracking-subsets",
+      "title": "Every Topping Combo",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "A pizza builder wants to show customers EVERY possible combination of available toppings — from plain to fully loaded — so they can pick a saved combo. Generate them all.",
+      "statement": "Given an array `nums` of distinct integers, return all possible subsets (the power set), in any order.",
+      "hints": [
+        "Each element is either in a subset or not — that's a binary choice per element.",
+        "Use a start index so you only extend forward and never repeat a combination.",
+        "Record a copy of the current path at every node, not just the leaves."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "How many subsets does a set of n distinct elements have?",
+          "options": ["2^n", "n!", "n²", "n"],
+          "correctIndex": 0,
+          "explanation": "Each element is independently in or out, giving 2 × 2 × … = 2^n subsets, including the empty set."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Enumerate the full power set. Technique?",
+          "options": ["Backtracking with a start index", "Binary Search", "Two Pointers", "Topological Sort"],
+          "correctIndex": 0,
+          "explanation": "Walking the include/exclude tree with a forward start index produces every subset exactly once."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function subsets(nums: number[]): number[][] {\n  const results: number[][] = [];\n  const path: number[] = [];\n  function backtrack(start: number) {\n    results.push([...path]); // every node is a valid subset\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);        // choose\n      backtrack(i + 1);          // explore forward only\n      path.pop();                // un-choose\n    }\n  }\n  backtrack(0);\n  return results;\n}",
+        "walkthrough": "Every node of the recursion tree is itself a valid subset, so we snapshot the path on entry. The loop extends the subset with each later element (start index keeps us moving forward, avoiding duplicates like {1,2}/{2,1}), recurses, then undoes the choice. The tree has 2^n nodes, matching the number of subsets.",
+        "complexity": { "time": "O(n · 2^n)", "space": "O(n) recursion depth" }
+      }
+    },
+    {
+      "id": "backtracking-permutations",
+      "title": "Seating Arrangements",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "realWorld": "An event planner must list every possible seating ORDER of a small group of guests around a head table, so the host can pick the arrangement they like.",
+      "statement": "Given an array `nums` of distinct integers, return all possible permutations (orderings), in any order.",
+      "hints": [
+        "Order matters here, so every position can hold any element not yet used.",
+        "Track which elements are already in the current arrangement with a 'used' set or boolean array.",
+        "A full-length path is a complete permutation — record a copy."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "How does permutation backtracking differ from subset/combination backtracking?",
+          "options": [
+            "It tracks 'used' elements instead of a start index, because order matters",
+            "It doesn't use recursion",
+            "It never copies the path",
+            "It can't be pruned"
+          ],
+          "correctIndex": 0,
+          "explanation": "Since order matters, each slot may take any UNUSED element, so we track usage rather than only looking forward from a start index."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Skip an element that's already placed:",
+          "codeTemplate": "if (used[i]) ___;",
+          "blanks": [{ "answer": "continue", "accept": ["continue"] }],
+          "explanation": "An element already in the current arrangement can't be reused, so we skip to the next candidate."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function permute(nums: number[]): number[][] {\n  const results: number[][] = [];\n  const path: number[] = [];\n  const used = new Array(nums.length).fill(false);\n  function backtrack() {\n    if (path.length === nums.length) {\n      results.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;     // already placed\n      used[i] = true;\n      path.push(nums[i]);        // choose\n      backtrack();               // explore\n      path.pop();                // un-choose\n      used[i] = false;\n    }\n  }\n  backtrack();\n  return results;\n}",
+        "walkthrough": "Each recursion fills the next seat with any element not yet used, marking it used on the way down and clearing it on the way back up. When the path is full it's a complete ordering, so we snapshot it. Because order matters we consider every unused element at every depth, producing all n! permutations.",
+        "complexity": { "time": "O(n · n!)", "space": "O(n) recursion depth" }
+      }
+    }
+  ]
+}

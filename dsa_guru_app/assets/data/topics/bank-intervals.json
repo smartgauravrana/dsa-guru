@@ -86,6 +86,113 @@
         "walkthrough": "Sorting by end time means the earliest-finishing interval leaves the most room for the rest. Sweep through keeping any interval that starts at or after the last kept end; every other interval must be removed. O(n log n).",
         "complexity": { "time": "O(n log n)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-can-attend-meetings",
+      "title": "Meeting Rooms (Can Attend All)",
+      "difficulty": "easy",
+      "pattern": "intervals",
+      "realWorld": "A calendar warns a user if any two of their meetings overlap.",
+      "statement": "Given meeting intervals, return true if a single person can attend all of them (no overlaps).",
+      "hints": [
+        "Sort by start time.",
+        "Any meeting starting before the previous one ends is a conflict."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "After sorting by start, detect a conflict:",
+          "codeTemplate": "if (intervals[i][0] < intervals[i - 1][___]) return false;",
+          "blanks": [
+            {
+              "answer": "1",
+              "accept": [
+                "1"
+              ]
+            }
+          ],
+          "explanation": "A start earlier than the previous interval’s end (index 1) means they overlap."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canAttendMeetings(intervals: number[][]): boolean {\n  intervals.sort((a, b) => a[0] - b[0]);\n  for (let i = 1; i < intervals.length; i++) {\n    if (intervals[i][0] < intervals[i - 1][1]) return false;\n  }\n  return true;\n}",
+        "walkthrough": "Sort by start so potential clashes are adjacent. If any meeting begins before its predecessor ends, the two overlap and the schedule is impossible. Surviving the sweep means all meetings fit. Dominated by the O(n log n) sort.",
+        "complexity": {
+          "time": "O(n log n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-min-arrows",
+      "title": "Minimum Arrows to Burst Balloons",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "A pest-control plan fires the fewest sprays to cover all overlapping infestation ranges.",
+      "statement": "Given balloon intervals [start, end], return the minimum number of arrows (each shot at an x) to burst them all.",
+      "hints": [
+        "Sort by END coordinate.",
+        "Shoot at the current end; skip all balloons that this arrow already bursts."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Cover all overlapping ranges with fewest points. Pattern?",
+          "options": [
+            "Greedy on intervals sorted by end",
+            "Heap",
+            "DP",
+            "Union-Find"
+          ],
+          "correctIndex": 0,
+          "explanation": "Shooting at each earliest end and skipping covered balloons is the greedy interval-point-cover result."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findMinArrowShots(points: number[][]): number {\n  if (points.length === 0) return 0;\n  points.sort((a, b) => a[1] - b[1]);\n  let arrows = 1;\n  let end = points[0][1];\n  for (let i = 1; i < points.length; i++) {\n    if (points[i][0] > end) {\n      arrows++;\n      end = points[i][1];\n    }\n  }\n  return arrows;\n}",
+        "walkthrough": "Sort by end coordinate and shoot an arrow at the first balloon’s end — it pops every balloon overlapping that point. Move past all balloons it bursts; the next balloon starting after the arrow needs a new one. This greedily minimizes arrows.",
+        "complexity": {
+          "time": "O(n log n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-interval-intersections",
+      "title": "Interval List Intersections",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "realWorld": "A scheduler finds the time windows when two people are both free, given each one’s sorted busy/free lists.",
+      "statement": "Given two lists of sorted, disjoint intervals A and B, return their pairwise intersections.",
+      "hints": [
+        "Two pointers walk both sorted lists together.",
+        "The overlap is [max(starts), min(ends)]; advance whichever interval ends first."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Merge-style walk over two sorted interval lists. Pattern?",
+          "options": [
+            "Two Pointers over intervals",
+            "Heap",
+            "Binary Search",
+            "DFS"
+          ],
+          "correctIndex": 0,
+          "explanation": "Advancing two pointers through sorted intervals (like merging) finds all intersections."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function intervalIntersection(A: number[][], B: number[][]): number[][] {\n  const res: number[][] = [];\n  let i = 0, j = 0;\n  while (i < A.length && j < B.length) {\n    const lo = Math.max(A[i][0], B[j][0]);\n    const hi = Math.min(A[i][1], B[j][1]);\n    if (lo <= hi) res.push([lo, hi]);\n    if (A[i][1] < B[j][1]) i++;\n    else j++;\n  }\n  return res;\n}",
+        "walkthrough": "Both lists are sorted, so walk them with two pointers. The candidate overlap of the current pair is [max of starts, min of ends]; if valid, record it. Then advance the interval that ends first, since it cannot intersect any later interval of the other list. Linear in the combined length.",
+        "complexity": {
+          "time": "O(m + n)",
+          "space": "O(1)"
+        }
+      }
     }
   ]
 }

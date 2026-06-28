@@ -118,6 +118,78 @@
         "walkthrough": "Descend from the root: if both targets are smaller, the LCA is left; if both larger, it's right; the moment they fall on opposite sides (or one matches the current node), that node is the lowest common ancestor. O(h).",
         "complexity": { "time": "O(h)", "space": "O(1)" }
       }
+    },
+    {
+      "id": "bank-max-depth",
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "easy",
+      "pattern": "dfs",
+      "realWorld": "A file explorer reports how many folder levels deep the deepest file sits.",
+      "statement": "Return the maximum depth (number of nodes along the longest root-to-leaf path) of a binary tree.",
+      "hints": [
+        "Depth of a node is 1 + max depth of its two subtrees.",
+        "A null node contributes depth 0."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Combine the two subtree depths:",
+          "codeTemplate": "return 1 + Math.max(dfs(node.left), dfs(node.___));",
+          "blanks": [
+            {
+              "answer": "right",
+              "accept": [
+                "right"
+              ]
+            }
+          ],
+          "explanation": "A node’s depth is one plus the deeper of its left and right subtrees."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function maxDepth(root: TreeNode | null): number {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}",
+        "walkthrough": "Recursion mirrors the definition: an empty tree has depth 0, and any node’s depth is one more than the deeper of its subtrees. Each node is visited once.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(h)"
+        }
+      }
+    },
+    {
+      "id": "bank-invert-tree",
+      "title": "Invert Binary Tree",
+      "difficulty": "easy",
+      "pattern": "dfs",
+      "realWorld": "A UI mirrors a tree diagram left-to-right for a right-to-left language layout.",
+      "statement": "Invert a binary tree (swap every node’s left and right children) and return the root.",
+      "hints": [
+        "Swap the children of the current node.",
+        "Recurse into both subtrees."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Swap children at every node via traversal. Pattern?",
+          "options": [
+            "DFS / Recursion",
+            "BFS shortest path",
+            "Binary Search",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "A recursive depth-first swap at each node inverts the whole tree."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function invertTree(root: TreeNode | null): TreeNode | null {\n  if (!root) return null;\n  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];\n  return root;\n}",
+        "walkthrough": "At each node, swap its two subtrees — inverting them recursively first. The base case is a null node. Every node is touched once, giving linear time and stack depth equal to the tree height.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(h)"
+        }
+      }
     }
   ]
 }

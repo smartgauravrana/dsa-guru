@@ -156,6 +156,60 @@
           "explanation": "Comparing characters from both ends inward is a classic converging two-pointer move."
         }
       ]
+    },
+    {
+      "id": "prefix-sums",
+      "title": "Prefix Sums",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Precompute once, query forever",
+          "body": "A prefix-sum array stores the running total up to each index. Once built, the sum of ANY range [i, j] is a single subtraction: prefix[j+1] − prefix[i]. You trade O(n) setup for O(1) range queries instead of re-adding the slice every time.",
+          "code": {
+            "language": "typescript",
+            "content": "const prefix = [0];\nfor (const n of nums) prefix.push(prefix[prefix.length - 1] + n);\n// sum of nums[i..j] inclusive:\nconst rangeSum = prefix[j + 1] - prefix[i];"
+          },
+          "visualizer": "array-index"
+        },
+        {
+          "type": "concept",
+          "heading": "Subarray sums to a target",
+          "body": "The real power shows when paired with a hash map: as you sweep, if (runningSum − target) was seen before, the elements in between sum to the target. That turns an O(n²) double loop over all subarrays into one O(n) pass.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: \"sum of a range\" asked many times, or \"count subarrays summing to k\". Prefix sums (often + a hash map) is the tool."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the O(1) range-sum query for nums[i..j] inclusive:",
+          "codeTemplate": "const sum = prefix[j + 1] - prefix[___];",
+          "blanks": [
+            {
+              "answer": "i",
+              "accept": [
+                "i"
+              ]
+            }
+          ],
+          "explanation": "prefix[i] is the total before index i, so subtracting it leaves exactly nums[i..j]."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What does prefix sums buy you?",
+          "options": [
+            "O(1) range-sum queries after O(n) setup",
+            "Sorted data",
+            "O(1) insertion in the middle",
+            "Constant memory"
+          ],
+          "correctIndex": 0,
+          "explanation": "The running totals let any range be answered with one subtraction."
+        }
+      ]
     }
   ],
   "problems": [

@@ -13,8 +13,10 @@
           "blurb": "The most reused trick in interviews: walk an array with two cursors to turn O(n²) brute force into O(n).",
           "difficulty": "beginner",
           "order": 1,
-          "patterns": ["two-pointers"],
-          "lessonCount": 3,
+          "patterns": [
+            "two-pointers"
+          ],
+          "lessonCount": 4,
           "problemCount": 2,
           "available": true
         },
@@ -24,8 +26,10 @@
           "blurb": "Trade memory for speed. Look things up in O(1) and count what you've seen.",
           "difficulty": "beginner",
           "order": 2,
-          "patterns": ["hashing"],
-          "lessonCount": 2,
+          "patterns": [
+            "hashing"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         },
@@ -35,8 +39,23 @@
           "blurb": "Grow and shrink a window over a sequence to answer subarray questions in one pass.",
           "difficulty": "intermediate",
           "order": 3,
-          "patterns": ["sliding-window"],
-          "lessonCount": 2,
+          "patterns": [
+            "sliding-window"
+          ],
+          "lessonCount": 3,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "binary-search",
+          "title": "Binary Search",
+          "blurb": "Throw away half the possibilities every step — to find a value, or to search for an answer that isn't even in the array.",
+          "difficulty": "intermediate",
+          "order": 4,
+          "patterns": [
+            "binary-search"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         }
@@ -54,8 +73,11 @@
           "blurb": "Last-in-first-out and first-in-first-out, and the surprising problems they unlock.",
           "difficulty": "beginner",
           "order": 1,
-          "patterns": ["stack", "monotonic-stack"],
-          "lessonCount": 2,
+          "patterns": [
+            "stack",
+            "monotonic-stack"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         },
@@ -65,8 +87,10 @@
           "blurb": "Pointers all the way down: reverse, detect cycles, and merge.",
           "difficulty": "intermediate",
           "order": 2,
-          "patterns": ["fast-slow-pointers"],
-          "lessonCount": 2,
+          "patterns": [
+            "fast-slow-pointers"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         }
@@ -84,8 +108,11 @@
           "blurb": "Recursion's natural home. Traverse, search, and aggregate.",
           "difficulty": "intermediate",
           "order": 1,
-          "patterns": ["dfs", "recursion"],
-          "lessonCount": 2,
+          "patterns": [
+            "dfs",
+            "recursion"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         },
@@ -95,8 +122,53 @@
           "blurb": "Shortest paths and level-order exploration across a network.",
           "difficulty": "advanced",
           "order": 2,
-          "patterns": ["bfs", "graph"],
+          "patterns": [
+            "bfs",
+            "graph"
+          ],
+          "lessonCount": 3,
+          "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "heaps-priority-queues",
+          "title": "Heaps & Priority Queues",
+          "blurb": "Always grab the current best without sorting everything — top-k, merging streams, scheduling.",
+          "difficulty": "intermediate",
+          "order": 3,
+          "patterns": [
+            "heap"
+          ],
           "lessonCount": 2,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "tries",
+          "title": "Tries (Prefix Trees)",
+          "blurb": "Store thousands of words by shared letters — the structure behind autocomplete and prefix search.",
+          "difficulty": "intermediate",
+          "order": 4,
+          "patterns": [
+            "trie"
+          ],
+          "lessonCount": 2,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "advanced-graphs",
+          "title": "Advanced Graphs",
+          "blurb": "Union-Find, topological sort, and Dijkstra — grouping, ordering, and cheapest paths.",
+          "difficulty": "advanced",
+          "order": 5,
+          "patterns": [
+            "graph",
+            "union-find",
+            "topological-sort",
+            "dijkstra"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
           "available": true
         }
@@ -114,9 +186,66 @@
           "blurb": "Break a hard problem into overlapping subproblems and remember the answers.",
           "difficulty": "advanced",
           "order": 1,
-          "patterns": ["dp", "memoization"],
-          "lessonCount": 2,
+          "patterns": [
+            "dp",
+            "memoization"
+          ],
+          "lessonCount": 3,
           "problemCount": 3,
+          "available": true
+        },
+        {
+          "id": "greedy",
+          "title": "Greedy",
+          "blurb": "Take the best-looking move now and never look back — when local choices reach the global optimum.",
+          "difficulty": "intermediate",
+          "order": 2,
+          "patterns": [
+            "greedy"
+          ],
+          "lessonCount": 2,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "intervals",
+          "title": "Intervals",
+          "blurb": "Ranges that overlap — merge, insert, and count collisions. Sort by an edge, then sweep.",
+          "difficulty": "intermediate",
+          "order": 3,
+          "patterns": [
+            "intervals",
+            "sorting"
+          ],
+          "lessonCount": 2,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "backtracking",
+          "title": "Backtracking",
+          "blurb": "Try a choice, recurse, undo — generate every subset, permutation, and arrangement.",
+          "difficulty": "advanced",
+          "order": 4,
+          "patterns": [
+            "backtracking",
+            "recursion"
+          ],
+          "lessonCount": 2,
+          "problemCount": 2,
+          "available": true
+        },
+        {
+          "id": "bit-manipulation",
+          "title": "Bit Manipulation",
+          "blurb": "Work directly with the 1s and 0s — XOR tricks, set bits, and integer-as-set encodings.",
+          "difficulty": "intermediate",
+          "order": 5,
+          "patterns": [
+            "bit-manipulation"
+          ],
+          "lessonCount": 2,
+          "problemCount": 2,
           "available": true
         }
       ]

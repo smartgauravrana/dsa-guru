@@ -92,6 +92,58 @@
           "explanation": "Finding the next greater element for every position is the canonical monotonic-stack use."
         }
       ]
+    },
+    {
+      "id": "monotonic-stack",
+      "title": "The Monotonic Stack",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A stack that stays sorted",
+          "body": "A monotonic stack keeps its elements in increasing (or decreasing) order by popping anything that would break the order before pushing. That discipline answers \"next greater element\" for every position in a single O(n) pass.",
+          "visualizer": "stack"
+        },
+        {
+          "type": "concept",
+          "heading": "Next greater element",
+          "body": "Store indices on a decreasing stack. When the current value is larger than the value at the top index, that current value is the \"next greater\" for the popped index — record it and keep popping. Each index is pushed and popped once.",
+          "code": {
+            "language": "typescript",
+            "content": "const res = new Array(n).fill(-1);\nconst stack: number[] = []; // indices, decreasing values\nfor (let i = 0; i < n; i++) {\n  while (stack.length && arr[stack[stack.length - 1]] < arr[i]) {\n    res[stack.pop()!] = arr[i];\n  }\n  stack.push(i);\n}"
+          },
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: \"next/previous greater or smaller\", \"daily temperatures\", \"largest rectangle\". Reach for a monotonic stack."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'For each day, how many days until a warmer temperature?' Pattern?",
+          "options": [
+            "Monotonic Stack",
+            "Queue (FIFO)",
+            "Binary Search",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "A decreasing stack of indices resolves each \"next greater\" in one pass."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Why is the next-greater scan O(n) despite the inner while loop?",
+          "options": [
+            "Each index is pushed and popped at most once",
+            "The stack never grows",
+            "It sorts the array first",
+            "The inner loop runs once total"
+          ],
+          "correctIndex": 0,
+          "explanation": "Amortized, every element enters and leaves the stack a single time."
+        }
+      ]
     }
   ],
   "problems": [

@@ -1,0 +1,314 @@
+{
+  "id": "binary-search",
+  "title": "Binary Search",
+  "blurb": "Throw away half the possibilities every step. The fastest way to find a needle in a sorted haystack — and to search for an answer that isn't even in an array.",
+  "difficulty": "intermediate",
+  "patterns": ["binary-search"],
+  "lessons": [
+    {
+      "id": "halving-the-search-space",
+      "title": "Halving the Search Space",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Guess the middle, not the start",
+          "body": "Scanning a sorted list from the front is O(n) — you might check every element. Binary search instead jumps to the MIDDLE. Because the data is sorted, one comparison tells you which half the answer lives in, so you throw the other half away. Halving repeatedly means you reach any element in about log₂(n) steps.",
+          "visualizer": "array-index"
+        },
+        {
+          "type": "concept",
+          "heading": "Why log n is so fast",
+          "body": "Each step cuts the candidates in half: 1,000,000 → 500,000 → 250,000 → … It takes only ~20 halvings to go from a million down to one. That's the whole appeal: a sorted array of a billion items is searchable in ~30 comparisons.",
+          "code": {
+            "language": "typescript",
+            "content": "// Candidates remaining after each step on n = 16:\n// 16 -> 8 -> 4 -> 2 -> 1   (4 steps = log2(16))\n// Doubling the input adds just ONE more step."
+          },
+          "callout": {
+            "kind": "info",
+            "text": "log₂(1,000,000) ≈ 20. Linear scan would average 500,000 comparisons. That's the gap binary search closes."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The non-negotiable precondition",
+          "body": "Binary search only works when the data is ordered along the axis you're comparing. The comparison 'is the target in the left half or the right half?' has to have a definite answer. On unsorted data the middle tells you nothing, and the whole method collapses.",
+          "callout": {
+            "kind": "warning",
+            "text": "No free lunch: if you must sort first just to search once, that's O(n log n) — a single linear scan (O(n)) is cheaper. Binary search pays off on data that's ALREADY sorted or searched many times."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What is the time complexity of binary search on a sorted array of n elements?",
+          "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+          "correctIndex": 1,
+          "explanation": "Each comparison discards half the remaining candidates, so the number of steps is log₂(n)."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Which condition MUST hold for plain binary search to be correct?",
+          "options": [
+            "The array contains no duplicates",
+            "The array is sorted on the value you compare against",
+            "The array length is a power of two",
+            "The target is guaranteed to be present"
+          ],
+          "correctIndex": 1,
+          "explanation": "Order is the only hard requirement — it's what makes 'which half?' answerable. Duplicates, odd lengths, and absent targets are all fine."
+        }
+      ]
+    },
+    {
+      "id": "writing-it-without-bugs",
+      "title": "Writing It Without Bugs",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Three variables, one invariant",
+          "body": "Keep a window [lo, hi] that always CONTAINS the answer if it exists. Look at mid = (lo + hi) / 2. If it's the target, done. If the target is bigger, the answer is to the right, so move lo = mid + 1. If smaller, move hi = mid - 1. The window shrinks every step until it's empty.",
+          "code": {
+            "language": "typescript",
+            "content": "function binarySearch(nums: number[], target: number): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1; // answer is right\n    else hi = mid - 1;                    // answer is left\n  }\n  return -1;\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "The two classic off-by-one bugs",
+          "body": "First: the loop must be `lo <= hi`, not `lo < hi`, or you miss the case where the answer sits in a one-element window. Second: always move PAST mid (`mid + 1` / `mid - 1`). Writing `lo = mid` can leave the window the same size forever — an infinite loop.",
+          "callout": {
+            "kind": "warning",
+            "text": "If your binary search ever hangs, you almost certainly wrote `lo = mid` or `hi = mid` without the ±1. The window stopped shrinking."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Computing mid safely",
+          "body": "Use `lo + ((hi - lo) >> 1)` instead of `(lo + hi) / 2`. In languages with fixed-width integers, `lo + hi` can overflow when both are large; subtracting first avoids it. The `>> 1` is just an integer divide-by-two.",
+          "callout": {
+            "kind": "note",
+            "text": "JavaScript numbers won't overflow here, but interviewers love this detail — it shows you think about edge cases that bite in Java/C++."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the loop guard so a single-element window is still checked:",
+          "codeTemplate": "while (lo ___ hi) {",
+          "blanks": [{ "answer": "<=", "accept": ["<="] }],
+          "explanation": "lo <= hi keeps looping while the window holds at least one element, including when lo === hi."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [2, 5, 8, 12, 16, 23], target = 12. What index is returned?",
+          "code": {
+            "language": "typescript",
+            "content": "// lo=0 hi=5 mid=2 -> nums[2]=8  < 12 -> lo=3\n// lo=3 hi=5 mid=4 -> nums[4]=16 > 12 -> hi=3\n// lo=3 hi=3 mid=3 -> nums[3]=12 == 12"
+          },
+          "options": ["2", "3", "4", "-1"],
+          "correctIndex": 1,
+          "explanation": "The window narrows to index 3, where 12 lives."
+        },
+        {
+          "type": "mcq",
+          "prompt": "Your binary search runs forever. Which line is the most likely culprit?",
+          "options": [
+            "const mid = lo + ((hi - lo) >> 1);",
+            "lo = mid;  (no +1)",
+            "if (nums[mid] === target) return mid;",
+            "let hi = nums.length - 1;"
+          ],
+          "correctIndex": 1,
+          "explanation": "`lo = mid` can leave the window unchanged when mid === lo, so it never shrinks — an infinite loop. It must be `lo = mid + 1`."
+        }
+      ]
+    },
+    {
+      "id": "binary-search-on-the-answer",
+      "title": "Searching for an Answer, Not an Index",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "The real superpower",
+          "body": "Binary search isn't only for arrays. Whenever you can ask a yes/no question whose answer flips from NO to YES exactly once as a number grows, you can binary-search that number. The sorted 'array' is imaginary: it's the line of all possible answers, sorted by feasibility.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale phrasing: 'minimum speed such that…', 'smallest capacity that…', 'largest value where…'. Optimisation + a monotonic feasibility check = binary search on the answer."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Monotonic feasibility",
+          "body": "The trick needs a predicate isOk(x) that is FALSE for small x and TRUE for all x past some threshold (or vice-versa) — never flip-flopping. Then you binary-search for the boundary: the smallest x where isOk(x) becomes true. Each guess runs the check once.",
+          "code": {
+            "language": "typescript",
+            "content": "// Find the smallest x in [lo, hi] with isOk(x) === true.\nfunction smallestFeasible(lo: number, hi: number, isOk: (x: number) => boolean): number {\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (isOk(mid)) hi = mid;     // mid works, try smaller\n    else lo = mid + 1;          // mid too small, go bigger\n  }\n  return lo;\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Why the template looks different",
+          "body": "When searching for a boundary you use `lo < hi` and `hi = mid` (not mid - 1), because mid itself might be the answer you want to keep. The loop ends with lo === hi pointing exactly at the threshold. Total cost: O(log(range) × cost-of-one-check).",
+          "callout": {
+            "kind": "note",
+            "text": "Two templates, two jobs. `lo <= hi` + return-on-equal finds an EXACT value. `lo < hi` + `hi = mid` converges on a BOUNDARY. Mixing them up is the #1 binary-search interview slip."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Find the minimum machine speed so all jobs finish before the deadline.' Which technique?",
+          "options": ["Binary search on the answer", "Two Pointers", "Dynamic Programming", "Hashing"],
+          "correctIndex": 0,
+          "explanation": "Feasibility (finishes in time?) is monotonic in speed — faster never hurts — so you binary-search the speed itself."
+        },
+        {
+          "type": "mcq",
+          "prompt": "In the boundary template `if (isOk(mid)) hi = mid; else lo = mid + 1;`, why is it `hi = mid` and not `hi = mid - 1`?",
+          "options": [
+            "To avoid an infinite loop",
+            "Because mid might be the smallest feasible answer, so we keep it in the window",
+            "Because the array could have duplicates",
+            "It's an arbitrary style choice"
+          ],
+          "correctIndex": 1,
+          "explanation": "We're hunting the smallest x that works; mid could be exactly that x, so discarding it with mid - 1 might skip the answer."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "binary-search-insert-position",
+      "title": "Where Does It Go on the Shelf?",
+      "difficulty": "easy",
+      "pattern": "binary-search",
+      "realWorld": "A library app keeps book IDs on a shelf in sorted order. When a new book arrives you must report the exact slot it belongs in — whether it's already shelved or needs to be inserted — without scanning the whole shelf.",
+      "statement": "Given a sorted array `nums` of distinct integers and a `target`, return the index of target if present, otherwise the index where it would be inserted to keep the array sorted.",
+      "hints": [
+        "This is a boundary search: you want the first index whose value is >= target.",
+        "Use the lo < hi / hi = mid template so mid stays a candidate.",
+        "When the loop ends, lo points at the insertion slot — even if it equals nums.length."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Sorted array, find the slot for a value (present or not). Pick the technique.",
+          "options": ["Binary Search (boundary)", "Sliding Window", "Hashing", "Greedy"],
+          "correctIndex": 0,
+          "explanation": "Finding the first index with value >= target is a classic lower-bound binary search."
+        },
+        {
+          "type": "predictOutput",
+          "prompt": "nums = [1, 3, 5, 6], target = 4. What does the function return?",
+          "code": {
+            "language": "typescript",
+            "content": "// first index with nums[i] >= 4 is index 2 (value 5)\n// so 4 would be inserted at index 2"
+          },
+          "options": ["1", "2", "3", "4"],
+          "correctIndex": 1,
+          "explanation": "4 sits between 3 and 5, so its insertion slot is index 2."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the branch that keeps mid as a possible answer:",
+          "codeTemplate": "if (nums[mid] >= target) hi = ___;",
+          "blanks": [{ "answer": "mid", "accept": ["mid"] }],
+          "explanation": "mid itself may be the first index that is >= target, so we keep it in the window."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function searchInsert(nums: number[], target: number): number {\n  let lo = 0;\n  let hi = nums.length; // note: length, not length - 1\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] >= target) hi = mid; // candidate, keep it\n    else lo = mid + 1;                 // too small, go right\n  }\n  return lo;\n}",
+        "walkthrough": "We search for the lower bound: the first index whose value is at least the target. Setting hi to nums.length lets the answer be 'after the last element'. Each step either keeps mid (when it satisfies >= target) or moves past it. The window collapses onto the exact insertion slot, which doubles as the found index when the target is present.",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "binary-search-peak-element",
+      "title": "Find the Summit",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "A hiking app samples elevation along a trail. Readings rise then fall (or have several bumps). You want to point a hiker at A peak — any local high point — in O(log n) without plotting the entire profile.",
+      "statement": "Given an array `nums` where no two adjacent values are equal, return the index of any peak — an element strictly greater than both neighbours. Out-of-bounds neighbours count as −∞. Do it in O(log n).",
+      "hints": [
+        "There's no sorted order here — so what makes binary search still valid?",
+        "Look at nums[mid] vs nums[mid + 1]. The slope tells you which side must contain a peak.",
+        "If you're on an upward slope, a peak lies to the right; on a downward slope, to the left (or at mid)."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "If nums[mid] < nums[mid + 1] (an upward slope), where is a peak guaranteed to exist?",
+          "options": [
+            "Strictly to the right of mid",
+            "Strictly to the left of mid",
+            "Exactly at mid",
+            "It could be anywhere"
+          ],
+          "correctIndex": 0,
+          "explanation": "Climbing right must eventually stop rising (the array is finite), so a peak exists somewhere in mid+1..end."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "An O(log n) bound on an UNSORTED array using a local slope test. What's the technique?",
+          "options": ["Binary search on a monotonic property", "Merge sort", "Two Pointers", "BFS"],
+          "correctIndex": 0,
+          "explanation": "Binary search doesn't strictly need global sorting — only a rule that reliably points to the half containing an answer."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findPeakElement(nums: number[]): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] < nums[mid + 1]) lo = mid + 1; // uphill: peak is right\n    else hi = mid;                               // downhill or peak: keep left side\n  }\n  return lo; // lo === hi points at a peak\n}",
+        "walkthrough": "We never sort — we follow the slope. Comparing mid with its right neighbour tells us which direction goes 'up'. Walking toward the rising side is guaranteed to reach a peak because the ends act like negative infinity, so the climb can't escape the array. The window converges to a single index that is higher than both neighbours.",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    },
+    {
+      "id": "binary-search-min-rotated",
+      "title": "Where Did the Log Restart?",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "realWorld": "A circular event log was sorted by timestamp, then the writer wrapped around and overwrote from an unknown point. You need the OLDEST entry — the rotation point — in O(log n) to re-anchor the timeline.",
+      "statement": "A sorted array of distinct values was rotated at an unknown pivot (e.g. [4,5,6,7,0,1,2]). Return the minimum element in O(log n).",
+      "hints": [
+        "Compare nums[mid] with nums[hi] — the right end — to learn which half is 'clean'.",
+        "If nums[mid] > nums[hi], the dip (minimum) is to the right of mid.",
+        "Otherwise the minimum is at mid or to its left — keep mid in the window."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "If nums[mid] > nums[hi], where does the minimum lie?",
+          "options": [
+            "In the right half, mid+1..hi",
+            "In the left half, lo..mid-1",
+            "Exactly at mid",
+            "Cannot be determined"
+          ],
+          "correctIndex": 0,
+          "explanation": "A mid larger than the right end means the rotation 'drop' happens after mid, so the minimum is to the right."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Complete the comparison that decides which half is sorted:",
+          "codeTemplate": "if (nums[mid] > nums[___]) lo = mid + 1;",
+          "blanks": [{ "answer": "hi", "accept": ["hi"] }],
+          "explanation": "Comparing the middle to the right edge reveals whether the rotation point is to the right."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findMin(nums: number[]): number {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] > nums[hi]) lo = mid + 1; // min is to the right\n    else hi = mid;                          // min is mid or to the left\n  }\n  return nums[lo];\n}",
+        "walkthrough": "Rotation leaves exactly one 'cliff' where a big value drops to the small minimum. Comparing mid to the right edge tells us which side of the cliff we're on: if mid is bigger than the right end, the cliff (and thus the minimum) is to the right; otherwise it's at mid or left. The window squeezes onto the single lowest value. Distinct values keep the comparison unambiguous.",
+        "complexity": { "time": "O(log n)", "space": "O(1)" }
+      }
+    }
+  ]
+}

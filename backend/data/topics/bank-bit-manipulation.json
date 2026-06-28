@@ -1,0 +1,228 @@
+{
+  "id": "bank-bit-manipulation",
+  "title": "Bit Manipulation — Practice",
+  "blurb": "XOR tricks, set bits, and bit arithmetic.",
+  "difficulty": "medium",
+  "patterns": [
+    "bit-manipulation"
+  ],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-single-number",
+      "title": "Single Number",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A reconciliation job finds the one transaction without a matching pair.",
+      "statement": "Every element appears twice except one; return the single one using O(1) space.",
+      "hints": [
+        "x ^ x = 0 and x ^ 0 = x.",
+        "XOR the whole array; pairs cancel."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Find the unpaired value with no extra memory. Pattern?",
+          "options": [
+            "XOR all elements",
+            "Hash map counts",
+            "Sort then scan",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "XOR cancels pairs, leaving the lone value, with O(1) space."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function singleNumber(nums: number[]): number {\n  let x = 0;\n  for (const n of nums) x ^= n;\n  return x;\n}",
+        "walkthrough": "XOR is associative and self-cancelling, so folding every element together makes each duplicated value vanish in pairs, leaving only the element that appears once.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-number-of-1-bits",
+      "title": "Number of 1 Bits",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A protocol counts the active flags in a 32-bit status word.",
+      "statement": "Return the number of set bits (1s) in an integer’s binary representation.",
+      "hints": [
+        "n & (n - 1) clears the lowest set bit.",
+        "Count how many times you can clear before reaching 0."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Clear the lowest set bit each iteration:",
+          "codeTemplate": "n &= n - ___;",
+          "blanks": [
+            {
+              "answer": "1",
+              "accept": [
+                "1"
+              ]
+            }
+          ],
+          "explanation": "n & (n-1) removes the lowest set bit, so the loop runs once per set bit."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function hammingWeight(n: number): number {\n  let count = 0;\n  while (n !== 0) { n &= n - 1; count++; }\n  return count;\n}",
+        "walkthrough": "Repeatedly clearing the lowest set bit with n & (n - 1) removes exactly one 1 per step, so the number of iterations equals the number of set bits.",
+        "complexity": {
+          "time": "O(set bits)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-counting-bits",
+      "title": "Counting Bits",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A profiler tabulates set-bit counts for all values 0..n to bucket feature usage.",
+      "statement": "Return an array where ans[i] is the number of set bits in i, for 0 ≤ i ≤ n.",
+      "hints": [
+        "ans[i] = ans[i & (i - 1)] + 1.",
+        "i & (i-1) is a smaller, already-solved value."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Reuse a smaller already-computed count per value. Idea?",
+          "options": [
+            "DP over a bit trick",
+            "Sorting",
+            "Heap",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "ans[i] = ans[i & (i-1)] + 1 is a one-line DP on previously solved values."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function countBits(n: number): number[] {\n  const ans = new Array(n + 1).fill(0);\n  for (let i = 1; i <= n; i++) ans[i] = ans[i & (i - 1)] + 1;\n  return ans;\n}",
+        "walkthrough": "Clearing i’s lowest set bit yields a smaller number whose count is already known, so i’s count is that plus one. Filling left to right makes every lookup a solved subproblem — linear overall.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      }
+    },
+    {
+      "id": "bank-reverse-bits",
+      "title": "Reverse Bits",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A device driver reverses the bit order of a 32-bit register for an endianness fix.",
+      "statement": "Reverse the bits of a 32-bit unsigned integer.",
+      "hints": [
+        "Shift the result left and OR in the lowest bit of the input each step.",
+        "Repeat 32 times."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "Pull the lowest bit of n into the result:",
+          "codeTemplate": "result = (result << 1) | (n & ___);",
+          "blanks": [
+            {
+              "answer": "1",
+              "accept": [
+                "1"
+              ]
+            }
+          ],
+          "explanation": "n & 1 reads the lowest bit, which is shifted into the building result."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function reverseBits(n: number): number {\n  let result = 0;\n  for (let i = 0; i < 32; i++) {\n    result = (result << 1) | (n & 1);\n    n >>>= 1;\n  }\n  return result >>> 0; // unsigned\n}",
+        "walkthrough": "Process 32 bits: each step shifts the result left to make room and ORs in the current lowest bit of the input, then shifts the input right. After 32 rounds the bit order is fully reversed; a final unsigned shift fixes the sign.",
+        "complexity": {
+          "time": "O(1)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-missing-number",
+      "title": "Missing Number",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "realWorld": "A sequence validator finds the one ID missing from 0..n.",
+      "statement": "Given an array of n distinct numbers from the range [0, n], return the missing one.",
+      "hints": [
+        "XOR all indices 0..n with all values; pairs cancel.",
+        "The survivor is the missing number."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Find the missing value in [0,n] with O(1) space. Pattern?",
+          "options": [
+            "XOR indices with values",
+            "Sort",
+            "Hash set",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "XOR-ing every index and value cancels present numbers, leaving the missing one."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function missingNumber(nums: number[]): number {\n  let x = nums.length;\n  for (let i = 0; i < nums.length; i++) x ^= i ^ nums[i];\n  return x;\n}",
+        "walkthrough": "XOR every index 0..n together with every array value. Each number that is present appears as both an index and a value and cancels itself; the index with no matching value (the missing number) survives.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      }
+    },
+    {
+      "id": "bank-sum-two-integers",
+      "title": "Sum of Two Integers",
+      "difficulty": "medium",
+      "pattern": "bit-manipulation",
+      "realWorld": "A constrained environment adds two numbers without the + operator.",
+      "statement": "Compute a + b without using + or -.",
+      "hints": [
+        "XOR adds without carry; AND << 1 is the carry.",
+        "Loop until there is no carry."
+      ],
+      "questions": [
+        {
+          "type": "fillBlank",
+          "prompt": "The carry is the common bits shifted left:",
+          "codeTemplate": "const carry = (a & b) << ___;",
+          "blanks": [
+            {
+              "answer": "1",
+              "accept": [
+                "1"
+              ]
+            }
+          ],
+          "explanation": "AND finds bit positions that both have, and the carry lands one position higher."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function getSum(a: number, b: number): number {\n  while (b !== 0) {\n    const carry = (a & b) << 1;\n    a = a ^ b;   // sum without carry\n    b = carry;   // carry to add next\n  }\n  return a;\n}",
+        "walkthrough": "XOR gives the bitwise sum ignoring carries, while (a & b) << 1 produces the carries. Feeding the carry back as the new b and repeating until no carry remains reproduces ordinary addition using only bit operations.",
+        "complexity": {
+          "time": "O(1)",
+          "space": "O(1)"
+        }
+      }
+    }
+  ]
+}

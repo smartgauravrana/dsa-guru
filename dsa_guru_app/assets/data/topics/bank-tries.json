@@ -1,0 +1,222 @@
+{
+  "id": "bank-tries",
+  "title": "Tries — Practice",
+  "blurb": "Prefix queries, autocomplete, and dictionary search.",
+  "difficulty": "medium",
+  "patterns": [
+    "trie"
+  ],
+  "lessons": [],
+  "problems": [
+    {
+      "id": "bank-implement-trie",
+      "title": "Implement Trie",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A search bar indexes a vocabulary for instant insert, exact-match, and prefix checks.",
+      "statement": "Implement a Trie with insert, search (exact word), and startsWith (prefix).",
+      "hints": [
+        "Each node maps a character to a child plus an isEnd flag.",
+        "search needs isEnd; startsWith only needs the path."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What separates search from startsWith?",
+          "options": [
+            "search also requires isEnd at the final node",
+            "search ignores case",
+            "startsWith is iterative only",
+            "nothing"
+          ],
+          "correctIndex": 0,
+          "explanation": "Both walk the path; search additionally demands a word ends there."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class TrieNode { children = new Map<string, TrieNode>(); isEnd = false; }\nclass Trie {\n  root = new TrieNode();\n  insert(word: string): void {\n    let node = this.root;\n    for (const c of word) { if (!node.children.has(c)) node.children.set(c, new TrieNode()); node = node.children.get(c)!; }\n    node.isEnd = true;\n  }\n  private walk(s: string): TrieNode | null {\n    let node = this.root;\n    for (const c of s) { const n = node.children.get(c); if (!n) return null; node = n; }\n    return node;\n  }\n  search(word: string): boolean { const n = this.walk(word); return !!n && n.isEnd; }\n  startsWith(prefix: string): boolean { return this.walk(prefix) !== null; }\n}",
+        "walkthrough": "Every operation walks the shared character path. insert creates missing children and marks the end; both queries reuse one walk, with search additionally checking isEnd. Each call is linear in the query length.",
+        "complexity": {
+          "time": "O(L) per op",
+          "space": "O(total chars)"
+        }
+      }
+    },
+    {
+      "id": "bank-add-search-word",
+      "title": "Add and Search Word",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A crossword helper stores words and answers queries containing \".\" wildcards.",
+      "statement": "Design addWord and search where search may contain \".\" matching any single character.",
+      "hints": [
+        "addWord is a normal insert.",
+        "At \".\", recurse into every child (DFS)."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Trie search that branches at wildcards. Supporting technique?",
+          "options": [
+            "DFS over children",
+            "Binary Search",
+            "Heap",
+            "Greedy"
+          ],
+          "correctIndex": 0,
+          "explanation": "A \".\" forces exploring all children, turning the walk into a DFS."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "class WordDictionary {\n  root = new TrieNode();\n  addWord(word: string): void {\n    let node = this.root;\n    for (const c of word) { if (!node.children.has(c)) node.children.set(c, new TrieNode()); node = node.children.get(c)!; }\n    node.isEnd = true;\n  }\n  search(word: string): boolean {\n    const dfs = (node: TrieNode, i: number): boolean => {\n      if (i === word.length) return node.isEnd;\n      const c = word[i];\n      if (c === \".\") { for (const child of node.children.values()) if (dfs(child, i + 1)) return true; return false; }\n      const next = node.children.get(c);\n      return next ? dfs(next, i + 1) : false;\n    };\n    return dfs(this.root, 0);\n  }\n}",
+        "walkthrough": "addWord inserts normally. search is a DFS: a concrete letter follows its one child while \".\" tries every child, accepting if any branch reaches an isEnd node at the right depth. Plain queries are O(L); wildcards add branching.",
+        "complexity": {
+          "time": "O(L) typical",
+          "space": "O(total chars)"
+        }
+      }
+    },
+    {
+      "id": "bank-replace-words",
+      "title": "Replace Words",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A text filter shortens words to their dictionary root (e.g. \"cattle\" → \"cat\").",
+      "statement": "Given a dictionary of roots and a sentence, replace each word with its shortest matching root if one exists.",
+      "hints": [
+        "Insert all roots into a trie.",
+        "For each word, walk until you hit a root end and use that prefix."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Shortest stored prefix of each word. Structure?",
+          "options": [
+            "Trie",
+            "Hash set of roots",
+            "Heap",
+            "Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanation": "A trie finds the shortest root prefix in one walk per word."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function replaceWords(dictionary: string[], sentence: string): string {\n  const root = new TrieNode();\n  for (const w of dictionary) {\n    let node = root;\n    for (const c of w) { if (!node.children.has(c)) node.children.set(c, new TrieNode()); node = node.children.get(c)!; }\n    node.isEnd = true;\n  }\n  const shortestRoot = (word: string): string => {\n    let node = root;\n    let prefix = \"\";\n    for (const c of word) {\n      const next = node.children.get(c);\n      if (!next) break;\n      prefix += c;\n      node = next;\n      if (node.isEnd) return prefix;\n    }\n    return word;\n  };\n  return sentence.split(\" \").map(shortestRoot).join(\" \");\n}",
+        "walkthrough": "Build a trie of roots. For each word, walk its characters into the trie and stop at the first node marked as a root end — that prefix is the shortest replacement. If no root prefix exists, keep the original word.",
+        "complexity": {
+          "time": "O(total chars)",
+          "space": "O(total chars)"
+        }
+      }
+    },
+    {
+      "id": "bank-longest-word",
+      "title": "Longest Word in Dictionary",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "An onboarding tool finds the longest word buildable one letter at a time from shorter valid words.",
+      "statement": "Return the longest word that can be built one character at a time, with each prefix also a word; ties break lexicographically smallest.",
+      "hints": [
+        "Insert all words; DFS only through nodes that are word-ends.",
+        "Track the longest (then smallest) reachable word."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Longest word whose every prefix is also present. Structure?",
+          "options": [
+            "Trie + DFS through word-end nodes",
+            "Heap",
+            "Union-Find",
+            "Sliding Window"
+          ],
+          "correctIndex": 0,
+          "explanation": "A trie DFS that only descends through isEnd nodes enforces the prefix-chain rule."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function longestWord(words: string[]): string {\n  const root = new TrieNode();\n  for (const w of words) {\n    let node = root;\n    for (const c of w) { if (!node.children.has(c)) node.children.set(c, new TrieNode()); node = node.children.get(c)!; }\n    node.isEnd = true;\n  }\n  let best = \"\";\n  const dfs = (node: TrieNode, word: string) => {\n    if (word.length > best.length || (word.length === best.length && word < best)) best = word;\n    for (const [c, child] of [...node.children.entries()].sort()) {\n      if (child.isEnd) dfs(child, word + c);\n    }\n  };\n  for (const [c, child] of [...root.children.entries()].sort()) if (child.isEnd) dfs(child, c);\n  return best;\n}",
+        "walkthrough": "Insert all words, then DFS from the root descending only into children that are themselves complete words — this guarantees every prefix along the path exists. Visiting children in sorted order and preferring longer (then smaller) words yields the answer.",
+        "complexity": {
+          "time": "O(total chars)",
+          "space": "O(total chars)"
+        }
+      }
+    },
+    {
+      "id": "bank-search-suggestions",
+      "title": "Search Suggestions System",
+      "difficulty": "medium",
+      "pattern": "trie",
+      "realWorld": "A storefront shows up to three matching products as the shopper types each character.",
+      "statement": "Given products and a search word, after each typed prefix return up to 3 lexicographically smallest products with that prefix.",
+      "hints": [
+        "Sort products, then for each prefix collect the first 3 matches.",
+        "A trie storing a small sorted list per node also works."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Top-3 prefix matches as the query grows. Structure?",
+          "options": [
+            "Trie (or sorted scan) for prefix queries",
+            "Heap",
+            "Binary Search tree",
+            "Hashing"
+          ],
+          "correctIndex": 0,
+          "explanation": "Prefix-based suggestions are a natural trie query; sorting keeps results lexicographic."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function suggestedProducts(products: string[], searchWord: string): string[][] {\n  products.sort();\n  const res: string[][] = [];\n  let prefix = \"\";\n  for (const ch of searchWord) {\n    prefix += ch;\n    const matches = products.filter((p) => p.startsWith(prefix)).slice(0, 3);\n    res.push(matches);\n  }\n  return res;\n}",
+        "walkthrough": "Sort products so any prefix’s matches are already in lexicographic order. For each growing prefix, take the first three products that start with it. (A trie storing up to three suggestions per node achieves the same with faster repeated queries.)",
+        "complexity": {
+          "time": "O(n·L) per query",
+          "space": "O(1) extra"
+        }
+      }
+    },
+    {
+      "id": "bank-word-search-ii",
+      "title": "Word Search II",
+      "difficulty": "hard",
+      "pattern": "trie",
+      "realWorld": "A word-hunt game finds every dictionary word hidden in a letter grid at once.",
+      "statement": "Given a board and a list of `words`, return all words that can be formed by 4-adjacent cells without reuse.",
+      "hints": [
+        "Put all words in a trie so the grid is scanned once for all of them.",
+        "DFS the grid guided by trie edges; prune dead branches."
+      ],
+      "questions": [
+        {
+          "type": "patternMatch",
+          "prompt": "Search a grid for many dictionary words simultaneously. Pattern?",
+          "options": [
+            "Trie + grid DFS",
+            "BFS",
+            "Union-Find",
+            "Binary Search"
+          ],
+          "correctIndex": 0,
+          "explanation": "A trie lets one DFS over the board match all words together, pruning impossible paths."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findWords(board: string[][], words: string[]): string[] {\n  const root: any = {};\n  for (const w of words) { let node = root; for (const c of w) node = (node[c] ??= {}); node.word = w; }\n  const rows = board.length, cols = board[0].length;\n  const res: string[] = [];\n  const dfs = (r: number, c: number, node: any) => {\n    if (r < 0 || c < 0 || r >= rows || c >= cols) return;\n    const ch = board[r][c];\n    const next = node[ch];\n    if (!next) return;\n    if (next.word) { res.push(next.word); next.word = undefined; }\n    board[r][c] = \"#\";\n    dfs(r + 1, c, next); dfs(r - 1, c, next); dfs(r, c + 1, next); dfs(r, c - 1, next);\n    board[r][c] = ch;\n  };\n  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) dfs(r, c, root);\n  return res;\n}",
+        "walkthrough": "Insert all words into a trie so a single DFS over the board can pursue every word at once, following only existing trie edges (automatic pruning). When a node carries a complete word, record it and clear it to avoid duplicates. Cells are marked during a path and restored on backtrack.",
+        "complexity": {
+          "time": "O(rows·cols·4^L)",
+          "space": "O(total chars)"
+        }
+      }
+    }
+  ]
+}

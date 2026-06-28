@@ -92,6 +92,60 @@
           "explanation": "Overwriting cur.next first would orphan every node after cur, so you stash it in a temp."
         }
       ]
+    },
+    {
+      "id": "dummy-nodes",
+      "title": "Dummy Nodes & Clean Re-wiring",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A placeholder that kills edge cases",
+          "body": "A dummy (sentinel) node sits before the real head so that inserting or deleting at the FRONT looks identical to anywhere else. You return dummy.next at the end. No special-casing an empty list or a head removal.",
+          "code": {
+            "language": "typescript",
+            "content": "const dummy = new ListNode(0, head);\nlet prev = dummy;\nwhile (prev.next) {\n  if (shouldRemove(prev.next)) prev.next = prev.next.next; // skip node\n  else prev = prev.next;\n}\nreturn dummy.next;"
+          },
+          "visualizer": "linked-list"
+        },
+        {
+          "type": "concept",
+          "heading": "Merge and remove without fear",
+          "body": "Merging two sorted lists, removing the nth-from-end, or deleting by value all get simpler with a dummy head: there is always a node BEFORE the one you might change, so re-pointing never touches a null head.",
+          "callout": {
+            "kind": "note",
+            "text": "Whenever the head itself might be inserted before, removed, or replaced, start with a dummy node — it removes a whole class of null checks."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What problem does a dummy head node solve?",
+          "options": [
+            "Front insertions/deletions need no special case",
+            "It sorts the list",
+            "It makes traversal O(1)",
+            "It removes cycles"
+          ],
+          "correctIndex": 0,
+          "explanation": "A sentinel guarantees a node always precedes any node you might modify, including the head."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Return the real list after using a dummy head:",
+          "codeTemplate": "return dummy.___;",
+          "blanks": [
+            {
+              "answer": "next",
+              "accept": [
+                "next"
+              ]
+            }
+          ],
+          "explanation": "The real head is whatever follows the sentinel after all re-wiring."
+        }
+      ]
     }
   ],
   "problems": [

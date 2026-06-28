@@ -1,0 +1,291 @@
+{
+  "id": "advanced-graphs",
+  "title": "Advanced Graphs",
+  "blurb": "Beyond plain DFS/BFS: group nodes with Union-Find, order dependencies with topological sort, and find cheapest paths with Dijkstra.",
+  "difficulty": "advanced",
+  "patterns": ["graph", "union-find", "topological-sort", "dijkstra"],
+  "lessons": [
+    {
+      "id": "union-find",
+      "title": "Union-Find: Who's Connected?",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Track groups as they merge",
+          "body": "Union-Find (a disjoint-set) answers one question blazingly fast: are these two elements in the same group? Every element points toward a representative 'root'. To merge two groups you point one root at the other. To test connectivity you check whether two elements share a root.",
+          "callout": {
+            "kind": "info",
+            "text": "Perfect when edges arrive over time and you keep asking 'are A and B connected now?' — counting components, detecting union cycles, grouping accounts."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "find and union",
+          "body": "find(x) follows parent pointers up to the root. union(a, b) links the root of one to the root of the other. Two optimizations make it nearly O(1) per call: PATH COMPRESSION flattens the chain during find, and union by size/rank attaches the smaller tree under the larger.",
+          "code": {
+            "language": "typescript",
+            "content": "const parent = Array.from({ length: n }, (_, i) => i);\nfunction find(x: number): number {\n  while (parent[x] !== x) {\n    parent[x] = parent[parent[x]]; // path compression (halving)\n    x = parent[x];\n  }\n  return x;\n}\nfunction union(a: number, b: number): void {\n  parent[find(a)] = find(b);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Counting components",
+          "body": "Start with n separate groups. Each successful union (two different roots merging) reduces the count by one. After processing all edges, the remaining count is the number of connected components — no traversal needed.",
+          "callout": {
+            "kind": "note",
+            "text": "If union(a, b) finds a and b ALREADY share a root, that edge closes a cycle — a one-line way to detect cycles in an undirected graph."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "mcq",
+          "prompt": "What does it mean if union(a, b) finds that a and b already have the same root?",
+          "options": [
+            "Adding this edge would form a cycle",
+            "The graph is disconnected",
+            "a and b are leaves",
+            "Nothing — it's always fine"
+          ],
+          "correctIndex": 0,
+          "explanation": "Same root means they're already connected, so the new undirected edge creates a cycle."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "'Count the number of provinces (connected groups of cities).' Which tool is a natural fit?",
+          "options": ["Union-Find", "Dijkstra", "Sliding Window", "Heap"],
+          "correctIndex": 0,
+          "explanation": "Union connected cities and count the distinct roots — exactly what disjoint-set is built for."
+        }
+      ]
+    },
+    {
+      "id": "topological-sort",
+      "title": "Topological Sort: Order the Dependencies",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "A valid order for prerequisites",
+          "body": "When tasks depend on others — course A before course B, this build step before that one — you need an order where every dependency comes first. That ordering only exists if the dependency graph is a DAG (no directed cycle). Topological sort produces it, or reports that a cycle makes it impossible.",
+          "callout": {
+            "kind": "info",
+            "text": "Telltale: directed edges meaning 'must come before', and the question asks for an order or 'can all tasks be finished?'."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Kahn's algorithm (BFS on in-degrees)",
+          "body": "Count each node's in-degree (incoming dependencies). Start a queue with every node of in-degree 0 — nothing blocks them. Repeatedly remove one, append it to the order, and decrement its neighbors' in-degrees; any that hit 0 join the queue. It's BFS over 'ready' tasks.",
+          "code": {
+            "language": "typescript",
+            "content": "const indeg = new Array(n).fill(0);\nfor (const [u, v] of edges) indeg[v]++; // u must come before v\nconst q: number[] = [];\nfor (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\nconst order: number[] = [];\nwhile (q.length) {\n  const u = q.shift()!;\n  order.push(u);\n  for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Cycle detection falls out for free",
+          "body": "If the graph has a directed cycle, the nodes in that cycle never reach in-degree 0, so they never enter the queue. When you finish, if the order contains fewer than n nodes, a cycle exists and no valid ordering is possible.",
+          "callout": {
+            "kind": "warning",
+            "text": "Always check order.length === n at the end. A shorter result isn't a partial answer — it's the signal that the schedule is impossible."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "fillBlank",
+          "prompt": "Seed the queue with nodes that have no prerequisites:",
+          "codeTemplate": "if (indeg[i] === ___) q.push(i);",
+          "blanks": [{ "answer": "0", "accept": ["0"] }],
+          "explanation": "In-degree 0 means nothing must come before node i, so it's ready to be placed first."
+        },
+        {
+          "type": "mcq",
+          "prompt": "After Kahn's algorithm, order.length < n means:",
+          "options": [
+            "The graph has a directed cycle — no valid order exists",
+            "The graph is a tree",
+            "Some nodes are duplicated",
+            "The queue was too small"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nodes stuck in a cycle never reach in-degree 0, so they're left out — proof that no topological order exists."
+        }
+      ]
+    },
+    {
+      "id": "dijkstra",
+      "title": "Dijkstra: Cheapest Path",
+      "estMinutes": 6,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Shortest path with weights",
+          "body": "Plain BFS finds the fewest EDGES, but when edges have costs (distance, time, price) you want the cheapest total. Dijkstra grows a frontier outward from the source, always finalizing the closest unsettled node next. With non-negative weights, once a node is settled its distance is final.",
+          "callout": {
+            "kind": "info",
+            "text": "Dijkstra needs NON-NEGATIVE weights. With negative edges its 'settle the closest' assumption breaks — use Bellman-Ford instead."
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "A min-heap of candidates",
+          "body": "Keep tentative distances, all infinite except the source at 0. A min-heap holds [distance, node] pairs. Pop the smallest, and for each neighbor see if going through this node is cheaper; if so, update and push the new candidate. Skip a popped entry if it's stale (its distance is worse than the best known).",
+          "code": {
+            "language": "typescript",
+            "content": "const dist = new Array(n).fill(Infinity);\ndist[src] = 0;\nconst pq = new MinHeap(); pq.push([0, src]); // [distance, node]\nwhile (pq.size()) {\n  const [d, u] = pq.pop();\n  if (d > dist[u]) continue;          // stale entry\n  for (const [v, w] of adj[u]) {\n    if (d + w < dist[v]) {\n      dist[v] = d + w;\n      pq.push([dist[v], v]);\n    }\n  }\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "Why pull the closest first",
+          "body": "Because all weights are non-negative, the nearest unsettled node can't later be reached more cheaply through a farther one. So the first time you pop a node, its recorded distance is optimal. The heap makes 'who's closest now?' an O(log V) question, giving O(E log V) overall.",
+          "callout": {
+            "kind": "note",
+            "text": "BFS is just Dijkstra where every edge weight is 1 — a plain queue replaces the heap because all frontier nodes are equidistant."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Find the cheapest travel time from a source to every city,' with weighted roads. Which algorithm?",
+          "options": ["Dijkstra (min-heap)", "Topological Sort", "Union-Find", "Two Pointers"],
+          "correctIndex": 0,
+          "explanation": "Non-negative weighted shortest paths from a single source is exactly Dijkstra's job."
+        },
+        {
+          "type": "mcq",
+          "prompt": "When does Dijkstra's correctness break down?",
+          "options": [
+            "When the graph has negative edge weights",
+            "When the graph is undirected",
+            "When there are more than n nodes",
+            "When the source has many neighbors"
+          ],
+          "correctIndex": 0,
+          "explanation": "Negative weights violate the 'closest settled node is final' invariant, so Dijkstra can return wrong distances."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "graphs-count-provinces",
+      "title": "Count the City Clusters",
+      "difficulty": "medium",
+      "pattern": "union-find",
+      "realWorld": "A map app has a grid of which cities are directly connected by roads. It needs the number of separate clusters ('provinces') — groups where you can drive between any two cities.",
+      "statement": "Given an n×n matrix `isConnected` where isConnected[i][j] = 1 means city i and j are directly connected, return the number of provinces (connected groups).",
+      "hints": [
+        "Each direct connection unions two cities into the same group.",
+        "Start with n groups; every successful merge reduces the count by one.",
+        "The number of distinct roots at the end is the answer."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "Starting from n singleton groups, what happens to the component count on each successful union?",
+          "options": ["It decreases by one", "It stays the same", "It increases by one", "It doubles"],
+          "correctIndex": 0,
+          "explanation": "Merging two distinct groups into one removes exactly one group from the total."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Count connected clusters as edges are given. Technique?",
+          "options": ["Union-Find", "Dijkstra", "Topological Sort", "Binary Search"],
+          "correctIndex": 0,
+          "explanation": "Disjoint-set unions connected cities and the remaining group count is the number of provinces."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function findCircleNum(isConnected: number[][]): number {\n  const n = isConnected.length;\n  const parent = Array.from({ length: n }, (_, i) => i);\n  let count = n;\n  const find = (x: number): number => {\n    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }\n    return x;\n  };\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      if (isConnected[i][j] === 1) {\n        const ri = find(i), rj = find(j);\n        if (ri !== rj) { parent[ri] = rj; count--; }\n      }\n    }\n  }\n  return count;\n}",
+        "walkthrough": "Treat each city as its own group, so the count starts at n. Scan the upper triangle of the matrix; for every direct connection, union the two cities. A union only lowers the count when it joins two genuinely different roots (path compression in find keeps lookups near-constant). Whatever remains is the number of provinces.",
+        "complexity": { "time": "O(n² · α(n))", "space": "O(n)" }
+      }
+    },
+    {
+      "id": "graphs-course-schedule",
+      "title": "Can You Finish the Courses?",
+      "difficulty": "medium",
+      "pattern": "topological-sort",
+      "realWorld": "A learning platform lists courses with prerequisites. Before letting a student enroll, it must verify there's a valid order to take everything — i.e. the prerequisites don't form an impossible loop.",
+      "statement": "Given `numCourses` and prerequisite pairs [a, b] meaning b must be taken before a, return true if you can finish all courses (the dependency graph is acyclic).",
+      "hints": [
+        "Model it as a directed graph; a valid order exists iff there's no cycle.",
+        "Use Kahn's algorithm: repeatedly remove courses with no remaining prerequisites.",
+        "If you place all numCourses courses, it's possible; otherwise a cycle blocks some."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "What graph property makes finishing all courses possible?",
+          "options": [
+            "The dependency graph is acyclic (a DAG)",
+            "The graph is fully connected",
+            "Every course has a prerequisite",
+            "The graph is undirected"
+          ],
+          "correctIndex": 0,
+          "explanation": "A directed cycle would make two courses each require the other; only an acyclic graph has a valid order."
+        },
+        {
+          "type": "fillBlank",
+          "prompt": "Finishing is possible only if every course got placed:",
+          "codeTemplate": "return order.length === ___;",
+          "blanks": [{ "answer": "numCourses", "accept": ["numCourses"] }],
+          "explanation": "If fewer than numCourses courses were ordered, some are stuck in a cycle and can't be completed."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function canFinish(numCourses: number, prerequisites: number[][]): boolean {\n  const adj: number[][] = Array.from({ length: numCourses }, () => []);\n  const indeg = new Array(numCourses).fill(0);\n  for (const [a, b] of prerequisites) { adj[b].push(a); indeg[a]++; }\n  const q: number[] = [];\n  for (let i = 0; i < numCourses; i++) if (indeg[i] === 0) q.push(i);\n  let placed = 0;\n  while (q.length) {\n    const u = q.shift()!;\n    placed++;\n    for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n  }\n  return placed === numCourses;\n}",
+        "walkthrough": "Build the directed graph and each course's in-degree. Courses with no prerequisites (in-degree 0) are ready first, so they seed the queue. Removing a course frees its dependents, some of which then become ready. Counting how many courses we manage to place tells the story: reaching numCourses means a full valid order exists; falling short means a cycle traps the rest.",
+        "complexity": { "time": "O(V + E)", "space": "O(V + E)" }
+      }
+    },
+    {
+      "id": "graphs-network-delay",
+      "title": "When Does the Signal Arrive?",
+      "difficulty": "medium",
+      "pattern": "dijkstra",
+      "realWorld": "A network operator sends a signal from one server; each link has a travel time. They need the moment the LAST server receives it — the slowest of all shortest delivery times.",
+      "statement": "Given directed weighted edges times[i] = [u, v, w] (w = travel time u→v), `n` nodes, and a source `k`, return the time for all nodes to receive the signal, or -1 if some node is unreachable.",
+      "hints": [
+        "Compute the shortest delay from k to every node with Dijkstra.",
+        "The answer is the MAXIMUM of those shortest delays.",
+        "If any node stays at infinity, it's unreachable — return -1."
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "prompt": "After Dijkstra gives the shortest delay to every node, the network's total delay is:",
+          "options": [
+            "The maximum of the shortest delays",
+            "The sum of the shortest delays",
+            "The minimum delay",
+            "The number of edges"
+          ],
+          "correctIndex": 0,
+          "explanation": "The signal is fully delivered only once the slowest-to-reach node has it — the maximum shortest delay."
+        },
+        {
+          "type": "patternMatch",
+          "prompt": "Single-source shortest delays over non-negative weighted edges. Algorithm?",
+          "options": ["Dijkstra with a min-heap", "BFS with a plain queue", "Union-Find", "Backtracking"],
+          "correctIndex": 0,
+          "explanation": "Weighted, non-negative, single source — Dijkstra is the standard choice."
+        }
+      ],
+      "solution": {
+        "language": "typescript",
+        "content": "function networkDelayTime(times: number[][], n: number, k: number): number {\n  const adj: [number, number][][] = Array.from({ length: n + 1 }, () => []);\n  for (const [u, v, w] of times) adj[u].push([v, w]);\n  const dist = new Array(n + 1).fill(Infinity);\n  dist[k] = 0;\n  const pq = new MinHeap(); pq.push([0, k]); // [distance, node]\n  while (pq.size()) {\n    const [d, u] = pq.pop();\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) { dist[v] = d + w; pq.push([dist[v], v]); }\n    }\n  }\n  let ans = 0;\n  for (let i = 1; i <= n; i++) ans = Math.max(ans, dist[i]);\n  return ans === Infinity ? -1 : ans;\n}",
+        "walkthrough": "Run Dijkstra from the source: a min-heap always settles the nearest unsettled node, relaxing its outgoing edges to improve neighbors' tentative delays. Once every node is settled, the network is fully reached at the maximum of the shortest delays. Any node still at infinity was never reachable, so we report -1. With a heap this is O(E log V).",
+        "complexity": { "time": "O(E log V)", "space": "O(V + E)" }
+      }
+    }
+  ]
+}

@@ -65,6 +65,7 @@
           "type": "concept",
           "heading": "Explore level by level",
           "body": "BFS uses a queue to visit all nodes one step away, then two steps, then three. Because it expands outward evenly, the FIRST time it reaches a node is along a shortest path (in an unweighted graph).",
+          "visualizer": "graph",
           "code": {
             "language": "typescript",
             "content": "const queue = [[start, 0]];\nconst seen = new Set([start]);\nwhile (queue.length) {\n  const [node, dist] = queue.shift();\n  if (node === goal) return dist;\n  for (const nb of neighbours(node)) {\n    if (!seen.has(nb)) { seen.add(nb); queue.push([nb, dist + 1]); }\n  }\n}"
@@ -89,6 +90,57 @@
           "codeTemplate": "const node = queue.___();",
           "blanks": [{ "answer": "shift", "accept": ["shift"] }],
           "explanation": "BFS is FIFO: shift() removes from the front, preserving level order."
+        }
+      ]
+    },
+    {
+      "id": "grid-as-graph",
+      "title": "A Grid Is a Graph",
+      "estMinutes": 5,
+      "cards": [
+        {
+          "type": "concept",
+          "heading": "Cells are nodes, neighbours are edges",
+          "body": "A 2-D grid is just a graph in disguise: each cell is a node, and its up/down/left/right neighbours are edges. Flood fill, counting islands, and shortest path in a maze are all graph traversals over cells.",
+          "code": {
+            "language": "typescript",
+            "content": "const dirs = [[1,0],[-1,0],[0,1],[0,-1]];\nfor (const [dr, dc] of dirs) {\n  const nr = r + dr, nc = c + dc;\n  if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && grid[nr][nc] === target) {\n    // visit neighbour cell\n  }\n}"
+          }
+        },
+        {
+          "type": "concept",
+          "heading": "BFS for shortest, DFS for reachability",
+          "body": "Use BFS over the grid when you need the FEWEST steps (maze shortest path, rotting oranges spreading per minute). Use DFS when you only need to mark a connected region (count islands). Track visited cells to avoid revisiting.",
+          "callout": {
+            "kind": "warning",
+            "text": "Always bounds-check (nr, nc) before indexing, and mark cells visited as you go — forgetting either is the classic grid-traversal bug."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "type": "patternMatch",
+          "prompt": "'Fewest steps to cross a maze of open and blocked cells.' Technique?",
+          "options": [
+            "BFS over the grid",
+            "DFS only",
+            "Binary Search",
+            "Heap"
+          ],
+          "correctIndex": 0,
+          "explanation": "Unweighted shortest path — even on a grid — is breadth-first search."
+        },
+        {
+          "type": "mcq",
+          "prompt": "How are a cell’s neighbours defined in a standard 4-directional grid graph?",
+          "options": [
+            "The up, down, left, right adjacent cells",
+            "All 8 surrounding cells always",
+            "Only the cell to the right",
+            "Every cell in the same row"
+          ],
+          "correctIndex": 0,
+          "explanation": "The 4-directional model treats orthogonally adjacent cells as edges."
         }
       ]
     }
