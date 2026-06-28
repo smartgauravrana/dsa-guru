@@ -53,14 +53,44 @@ npm run preview  # serve the production build locally
 
 ## Deploy to Cloudflare Pages
 
+> **The API URL must be the public HTTPS Worker — never `http://localhost`.** A
+> deployed HTTPS page cannot fetch `http://localhost`: it's mixed content.
+> Chrome silently exempts loopback (and shows a "local network" permission
+> prompt), but Safari blocks it outright, so content hangs on a spinner forever.
+> `.env.production` is committed with the Worker URL for exactly this reason —
+> `vite build` uses it, `vite dev` keeps using `http://localhost:8787` from `.env`.
+
+### CLI deploy (recommended)
+
+```bash
+# 1) Deploy the backend Worker first and note its URL.
+cd ../backend && npm install && npm run deploy
+
+# 2) Deploy this app. `deploy` builds with .env.production then uploads dist/.
+cd ../web && npm install
+npx wrangler login          # one-time
+npm run deploy              # = vite build + wrangler pages deploy dist
+```
+
+First run creates the `dsa-guru-web` Pages project. Override the API URL ad hoc with
+`VITE_API_BASE_URL=https://… npm run deploy`.
+
+### Dashboard deploy (Git-connected)
+
 1. Deploy the backend Worker (`cd ../backend && npm run deploy`) and note its URL.
 2. Create a Cloudflare Pages project pointing at this `web/` directory:
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-   - **Environment variable:** `VITE_API_BASE_URL=<your Worker URL>` (set for
-     both Production and Preview).
+   - **Environment variable:** `VITE_API_BASE_URL=<your HTTPS Worker URL>` (set
+     for both Production and Preview). This overrides `.env.production`.
 3. `public/_redirects` (`/* /index.html 200`) is included so client-side routes
    resolve on hard refresh.
 
 The Worker already enables CORS (`app.use('*', cors())`), so the static Pages
 origin can call it directly.
+
+After deploying, confirm the localhost URL is gone from the bundle:
+
+```bash
+grep -r localhost:8787 dist && echo "BAD — rebuild with the Worker URL" || echo "OK"
+```
